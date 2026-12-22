@@ -26,6 +26,9 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
 
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/categories', [ProductController::class, 'categories'])->name('categories.index');
+    Route::post('/categories', [ProductController::class, 'storeCategory'])->name('categories.store');
+    Route::delete('/categories/{category}', [ProductController::class, 'destroyCategory'])->name('categories.destroy');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
     Route::get('/designs', [DesignController::class, 'index'])->name('designs.index');

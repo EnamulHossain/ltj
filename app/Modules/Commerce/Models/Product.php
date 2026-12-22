@@ -15,6 +15,7 @@ class Product extends Model
 {
     protected $fillable = [
         'collection_id',
+        'category_id',
         'sku',
         'name',
         'slug',
@@ -47,6 +48,11 @@ class Product extends Model
     public function collection(): BelongsTo
     {
         return $this->belongsTo(Collection::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 
     public function communityDesigns(): HasMany

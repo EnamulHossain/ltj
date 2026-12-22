@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Commerce\Models\Category;
 use App\Modules\Commerce\Models\Collection;
 use App\Modules\Commerce\Models\Product;
 use Illuminate\Http\RedirectResponse;
@@ -14,16 +15,19 @@ class ProductController extends Controller
 {
     public function index(): View
     {
-        $products = Product::with('collection')->latest()->get();
+        $products = Product::with(['collection', 'category'])->latest()->get();
         $collections = Collection::orderBy('name')->get();
 
-        return view('admin.products.index', compact('products', 'collections'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.products.index', compact('products', 'collections', 'categories'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'collection_id' => ['nullable', 'exists:collections,id'],
+            'category_id' => ['nullable', 'exists:categories,id'],
             'sku' => ['required', 'string', 'max:64', 'unique:products,sku'],
             'name' => ['required', 'string', 'max:255'],
             'tier' => ['required', 'in:fast,prestige'],
@@ -46,5 +50,33 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('admin.products.index')->with('success', 'Product deleted.');
+    }
+
+    public function categories(): View
+    {
+        $categories = Category::withCount('products')->orderBy('name')->get();
+
+        return view('admin.categories.index', compact('categories'));
+    }
+
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
+
+        Category::create($data);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category created.');
+    }
+
+    public function destroyCategory(Category $category): RedirectResponse
+    {
+        $category->delete();
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category deleted.');
     }
 }

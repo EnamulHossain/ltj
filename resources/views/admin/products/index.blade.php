@@ -36,6 +36,15 @@
                     </select>
                 </div>
                 <div>
+                    <label class="block text-xs text-slate-400 mb-1">Category</label>
+                    <select name="category_id" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <option value="">— None —</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label class="block text-xs text-slate-400 mb-1">Tier</label>
                     <select name="tier" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
                         <option value="fast">FAST</option>
@@ -72,6 +81,7 @@
                             <th class="px-5 py-3.5">SKU</th>
                             <th class="px-5 py-3.5">Product</th>
                             <th class="px-5 py-3.5">Collection</th>
+                            <th class="px-5 py-3.5">Category</th>
                             <th class="px-5 py-3.5">Tier</th>
                             <th class="px-5 py-3.5">Price</th>
                             <th class="px-5 py-3.5">Stock</th>
@@ -85,6 +95,7 @@
                                 <td class="px-5 py-3.5 font-mono text-xs text-[#C8A96E]">{{ $product->sku }}</td>
                                 <td class="px-5 py-3.5 font-medium text-white">{{ $product->name }}</td>
                                 <td class="px-5 py-3.5 text-slate-300">{{ $product->collection?->name ?? '—' }}</td>
+                                <td class="px-5 py-3.5 text-slate-300">{{ $product->category?->name ?? '—' }}</td>
                                 <td class="px-5 py-3.5">
                                     <span class="px-2 py-0.5 rounded-full text-[11px] uppercase {{ $product->tier === 'prestige' ? 'bg-[#C8A96E]/20 text-[#C8A96E]' : 'bg-sky-500/15 text-sky-300' }}">
                                         {{ $product->tier }}

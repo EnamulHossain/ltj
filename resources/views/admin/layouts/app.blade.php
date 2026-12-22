@@ -74,6 +74,15 @@
                         </svg>
                         Products
                     </a>
+                    <a href="{{ route('admin.categories.index') }}"
+                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.categories.*') ? 'bg-[#C8A96E]/15 text-[#DFC592] font-medium ring-1 ring-[#C8A96E]/30' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]' }}">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3zM6 6h.008v.008H6V6z" />
+                        </svg>
+                        Categories
+                    </a>
                     <a href="{{ route('admin.bargains.index') }}"
                         class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.bargains.*') ? 'bg-[#C8A96E]/15 text-[#DFC592] font-medium ring-1 ring-[#C8A96E]/30' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]' }}">
                         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"
