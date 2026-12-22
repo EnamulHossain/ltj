@@ -425,5 +425,7 @@ class DatabaseSeeder extends Seeder
                 'is_authentic' => true,
             ]
         );
+
+        $this->call(CategorySeeder::class);
     }
 }

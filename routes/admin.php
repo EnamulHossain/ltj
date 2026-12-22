@@ -28,6 +28,7 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
     Route::get('/categories', [ProductController::class, 'categories'])->name('categories.index');
     Route::post('/categories', [ProductController::class, 'storeCategory'])->name('categories.store');
+    Route::patch('/categories/{category}/status', [ProductController::class, 'updateCategoryStatus'])->name('categories.updateStatus');
     Route::delete('/categories/{category}', [ProductController::class, 'destroyCategory'])->name('categories.destroy');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
