@@ -48,6 +48,15 @@
                     </select>
                 </div>
                 <div>
+                    <label class="block text-xs text-slate-400 mb-1">Brand</label>
+                    <select name="brand_id" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <option value="">— None —</option>
+                        @foreach ($brands as $brand)
+                            <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label class="block text-xs text-slate-400 mb-1">Tier</label>
                     <select name="tier" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
                         <option value="fast">FAST</option>

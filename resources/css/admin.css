@@ -2,8 +2,19 @@
 
 @theme {
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --color-gold: #C8A96E;
-    --color-gold-light: #DFC592;
+    --color-gold: #D4B475;
+    --color-gold-light: #EAD1A1;
+
+    /* Obsidian Velvet & Midnight Slate Dark Surfaces */
+    --color-slate-950: #0B0E14;
+    --color-slate-900: #121620;
+    --color-slate-800: #1E2534;
+    --color-slate-700: #2B3448;
+    --color-slate-600: #3B465E;
+    --color-slate-500: #6B7894;
+    --color-slate-400: #94A2B8;
+    --color-slate-300: #CBD5E1;
+    --color-slate-200: #E6ECF5;
 }
 
 [x-cloak] {
@@ -11,10 +22,19 @@
 }
 
 @layer base {
+    html {
+        color-scheme: dark;
+    }
+
     body {
         font-family: var(--font-sans);
-        background-color: #070A0F;
-        color: #E2E8F0;
+        background-color: #090B10;
+        color: #E6ECF5;
+    }
+
+    ::selection {
+        background-color: rgba(212, 180, 117, 0.28);
+        color: #FAF5E8;
     }
 }
 
@@ -26,18 +46,162 @@
     background: transparent;
 }
 .admin-scroll::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.25);
+    background: rgba(148, 162, 184, 0.2);
     border-radius: 999px;
 }
 .admin-scroll::-webkit-scrollbar-thumb:hover {
-    background: rgba(200, 169, 110, 0.5);
+    background: rgba(212, 180, 117, 0.55);
+}
+
+/* =====================================================================
+   Obsidian Velvet & Champagne Gold Dark Mode Polish
+   Applies seamlessly across every admin page inside .admin-dark
+   ===================================================================== */
+.admin-dark {
+    color-scheme: dark;
+    background-color: #090B10;
+    background-image:
+        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(212, 180, 117, 0.065), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(56, 189, 248, 0.035), transparent 60%);
+    background-attachment: fixed;
+    color: #E6ECF5;
+}
+
+/* Elevated Cards & Surfaces */
+.admin-dark .bg-slate-900 {
+    background-color: #121620;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 12px 32px -18px rgba(0, 0, 0, 0.72);
+}
+
+.admin-dark .rounded-2xl.bg-slate-900 {
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.admin-dark .rounded-2xl.bg-slate-900:hover {
+    border-color: rgba(43, 52, 72, 0.95);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.055),
+        0 16px 38px -18px rgba(0, 0, 0, 0.8);
+}
+
+/* Crisp Hairline Borders */
+.admin-dark .border-slate-800 {
+    border-color: #1E2534;
+}
+
+.admin-dark .divide-slate-800 > :not(:first-child),
+.admin-dark .divide-slate-800\/70 > :not(:first-child) {
+    border-color: rgba(30, 37, 52, 0.8);
+}
+
+/* Refined Table Headers & Row Hover */
+.admin-dark thead.bg-slate-950\/60 {
+    background-color: rgba(11, 14, 20, 0.78);
+}
+
+.admin-dark tbody tr {
+    transition: background-color 140ms ease;
+}
+
+.admin-dark tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* Harmonized Champagne Gold across all existing utility classes */
+.admin-dark .text-\[\#C8A96E\] {
+    color: #D4B475;
+}
+
+.admin-dark button.bg-\[\#C8A96E\],
+.admin-dark a.bg-\[\#C8A96E\] {
+    background: linear-gradient(135deg, #E2C68A 0%, #C9A663 100%);
+    color: #090B10;
+    box-shadow: 0 4px 14px -4px rgba(212, 180, 117, 0.45);
+    transition: filter 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+}
+
+.admin-dark button.bg-\[\#C8A96E\]:hover,
+.admin-dark a.bg-\[\#C8A96E\]:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 6px 18px -4px rgba(212, 180, 117, 0.58);
+}
+
+.admin-dark button.bg-\[\#C8A96E\]:active,
+.admin-dark a.bg-\[\#C8A96E\]:active {
+    transform: translateY(0.5px);
+}
+
+/* Tactile Form Inputs, Selects & Textareas */
+.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-dark select,
+.admin-dark textarea {
+    background-color: #0A0D13;
+    border-color: #242E42;
+    color: #F1F5F9;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"])::placeholder,
+.admin-dark textarea::placeholder {
+    color: #5C6A85;
+}
+
+.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover,
+.admin-dark select:hover,
+.admin-dark textarea:hover {
+    border-color: #33405A;
+}
+
+.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+.admin-dark select:focus,
+.admin-dark textarea:focus {
+    outline: none;
+    background-color: #0D1119;
+    border-color: #D4B475;
+    box-shadow: 0 0 0 3px rgba(212, 180, 117, 0.14);
+}
+
+/* Crisp Semantic Status Text */
+.admin-dark .text-emerald-300,
+.admin-dark .text-emerald-200 {
+    color: #34D399;
+}
+
+.admin-dark .text-amber-300 {
+    color: #FBBF24;
+}
+
+.admin-dark .text-sky-300 {
+    color: #38BDF8;
+}
+
+.admin-dark .text-rose-300,
+.admin-dark .text-rose-200 {
+    color: #FB7185;
+}
+
+/* Ambient Login Surface */
+.admin-auth-bg {
+    background-color: #090B10;
+    background-image:
+        radial-gradient(ellipse 65% 55% at 50% 0%, rgba(212, 180, 117, 0.1), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 85% 90%, rgba(56, 189, 248, 0.05), transparent 65%);
+}
+
+/* Sidebar Obsidian Surface */
+.admin-sidebar {
+    background-color: #0D1017;
+    background-image: linear-gradient(180deg, rgba(212, 180, 117, 0.04) 0%, transparent 180px);
 }
 
 /* =====================================================================
    Professional Light Mode Overrides (scoped ONLY to .admin-light main area)
-   Left sidebar remains fixed obsidian (#0B0F17) in both modes.
+   Left sidebar remains fixed obsidian (#0D1017) in both modes.
    ===================================================================== */
 .admin-light {
+    color-scheme: light;
     background-color: #F4F6F9;
     color: #0F172A;
 }

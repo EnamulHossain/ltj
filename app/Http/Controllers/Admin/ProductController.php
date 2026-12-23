@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Commerce\Models\Brand;
 use App\Modules\Commerce\Models\Category;
 use App\Modules\Commerce\Models\Collection;
 use App\Modules\Commerce\Models\Product;
@@ -17,12 +18,14 @@ class ProductController extends Controller
 {
     public function index(): View
     {
-        $products = Product::with(['collection', 'category'])->latest()->get();
+        $products = Product::with(['collection', 'category', 'brand'])->latest()->get();
         $collections = Collection::orderBy('name')->get();
 
         $categories = Category::with('parent')->where('status', 'active')->orderBy('name')->get()->sortBy('full_name')->values();
 
-        return view('admin.products.index', compact('products', 'collections', 'categories'));
+        $brands = Brand::where('status', 'active')->orderBy('name')->get();
+
+        return view('admin.products.index', compact('products', 'collections', 'categories', 'brands'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -30,6 +33,7 @@ class ProductController extends Controller
         $data = $request->validate([
             'collection_id' => ['nullable', 'exists:collections,id'],
             'category_id' => ['nullable', 'exists:categories,id'],
+            'brand_id' => ['nullable', 'exists:brands,id'],
             'sku' => ['required', 'string', 'max:64', 'unique:products,sku'],
             'name' => ['required', 'string', 'max:255'],
             'tier' => ['required', 'in:fast,prestige'],
