@@ -33,18 +33,22 @@
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <form method="POST" action="{{ route('admin.bargains.update', $offer) }}" class="inline-flex items-center gap-2">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="number" step="0.01" name="counter_price" value="{{ $offer->counter_price }}" placeholder="Counter $"
-                                           class="w-24 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
-                                    <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
-                                        @foreach (['pending', 'countered', 'accepted', 'rejected', 'expired'] as $status)
-                                            <option value="{{ $status }}" @selected($offer->status === $status)>{{ ucfirst($status) }}</option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Save</button>
-                                </form>
+                                @can('bargains.update')
+                                    <form method="POST" action="{{ route('admin.bargains.update', $offer) }}" class="inline-flex items-center gap-2">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="number" step="0.01" name="counter_price" value="{{ $offer->counter_price }}" placeholder="Counter $"
+                                               class="w-24 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+                                        <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+                                            @foreach (['pending', 'countered', 'accepted', 'rejected', 'expired'] as $status)
+                                                <option value="{{ $status }}" @selected($offer->status === $status)>{{ ucfirst($status) }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Save</button>
+                                    </form>
+                                @else
+                                    <span class="text-xs text-slate-500">Read-only</span>
+                                @endcan
                             </td>
                         </tr>
                     @empty

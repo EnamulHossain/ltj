@@ -8,10 +8,12 @@
         <div class="text-xs text-slate-400">
             Ring-fenced B1G1 budget · Beneficiary privacy enforced (no photos or PII stored).
         </div>
-        <a href="{{ route('admin.humanity.export') }}"
-           class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold uppercase tracking-wider hover:bg-emerald-400 transition">
-            Export Audit CSV
-        </a>
+        @can('humanity.export')
+            <a href="{{ route('admin.humanity.export') }}"
+               class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold uppercase tracking-wider hover:bg-emerald-400 transition">
+                Export Audit CSV
+            </a>
+        @endcan
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -67,20 +69,24 @@
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <form method="POST" action="{{ route('admin.humanity.updateStatus', $impact) }}" class="inline-flex items-center gap-2">
-                                    @csrf
-                                    @method('PATCH')
-                                    <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
-                                        @foreach (['allocated', 'procured', 'distributed', 'verified'] as $status)
-                                            <option value="{{ $status }}" @selected($impact->status === $status)>
-                                                {{ ucfirst($status) }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer">
-                                        Save
-                                    </button>
-                                </form>
+                                @can('humanity.update')
+                                    <form method="POST" action="{{ route('admin.humanity.updateStatus', $impact) }}" class="inline-flex items-center gap-2">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+                                            @foreach (['allocated', 'procured', 'distributed', 'verified'] as $status)
+                                                <option value="{{ $status }}" @selected($impact->status === $status)>
+                                                    {{ ucfirst($status) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer">
+                                            Save
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-xs text-slate-500">Read-only</span>
+                                @endcan
                             </td>
                         </tr>
                     @empty

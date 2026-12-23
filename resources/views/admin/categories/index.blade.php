@@ -23,12 +23,15 @@
                 {{ $categories->count() }} parent {{ \Illuminate\Support\Str::plural('category', $categories->count()) }},
                 {{ $categories->sum(fn ($c) => $c->children->count()) }} subcategories.
             </p>
-            <button type="button" @click="open = true"
-                    class="rounded-xl bg-[#C8A96E] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-950 hover:bg-[#d8bb84] transition cursor-pointer">
-                + Add category
-            </button>
+            @can('categories.create')
+                <button type="button" @click="open = true"
+                        class="rounded-xl bg-[#C8A96E] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-950 hover:bg-[#d8bb84] transition cursor-pointer">
+                    + Add category
+                </button>
+            @endcan
         </div>
 
+        @can('categories.create')
         <div x-show="open" x-cloak
              class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8"
              role="dialog" aria-modal="true" aria-labelledby="category-modal-title"
@@ -143,6 +146,7 @@
             </form>
             </section>
         </div>
+        @endcan
 
         @php
             $pill = fn ($status) => $status === 'active'
@@ -174,24 +178,32 @@
                     </div>
 
                     <div class="flex flex-shrink-0 items-center gap-2">
-                        <form method="POST" action="{{ route('admin.categories.updateStatus', $category) }}">
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status" value="{{ $category->status === 'active' ? 'inactive' : 'active' }}">
-                            <button type="submit" title="Change to {{ $category->status === 'active' ? 'inactive' : 'active' }}"
-                                    class="rounded-full px-3 py-1 text-xs font-medium capitalize transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E]/60 {{ $pill($category->status) }}">
+                        @can('categories.update')
+                            <form method="POST" action="{{ route('admin.categories.updateStatus', $category) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $category->status === 'active' ? 'inactive' : 'active' }}">
+                                <button type="submit" title="Change to {{ $category->status === 'active' ? 'inactive' : 'active' }}"
+                                        class="rounded-full px-3 py-1 text-xs font-medium capitalize transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E]/60 {{ $pill($category->status) }}">
+                                    {{ $category->status }}
+                                </button>
+                            </form>
+                        @else
+                            <span class="rounded-full px-3 py-1 text-xs font-medium capitalize {{ $pill($category->status) }}">
                                 {{ $category->status }}
-                            </button>
-                        </form>
-                        <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
-                              onsubmit="return confirm('Delete {{ addslashes($category->name) }} and all its subcategories? Products become uncategorized.')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" aria-label="Delete {{ $category->name }}" title="Delete"
-                                    class="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                            </button>
-                        </form>
+                            </span>
+                        @endcan
+                        @can('categories.delete')
+                            <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
+                                  onsubmit="return confirm('Delete {{ addslashes($category->name) }} and all its subcategories? Products become uncategorized.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" aria-label="Delete {{ $category->name }}" title="Delete"
+                                        class="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                </button>
+                            </form>
+                        @endcan
                     </div>
                 </div>
 
@@ -212,24 +224,32 @@
                                     <p class="truncate text-sm text-slate-100">{{ $child->name }}</p>
                                     <p class="text-xs text-slate-500">{{ $child->products_count }} {{ \Illuminate\Support\Str::plural('product', $child->products_count) }}</p>
                                 </div>
-                                <form method="POST" action="{{ route('admin.categories.updateStatus', $child) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="status" value="{{ $child->status === 'active' ? 'inactive' : 'active' }}">
-                                    <button type="submit" title="Change to {{ $child->status === 'active' ? 'inactive' : 'active' }}"
-                                            class="rounded-full px-3 py-1 text-xs font-medium capitalize transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E]/60 {{ $pill($child->status) }}">
+                                @can('categories.update')
+                                    <form method="POST" action="{{ route('admin.categories.updateStatus', $child) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="{{ $child->status === 'active' ? 'inactive' : 'active' }}">
+                                        <button type="submit" title="Change to {{ $child->status === 'active' ? 'inactive' : 'active' }}"
+                                                class="rounded-full px-3 py-1 text-xs font-medium capitalize transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E]/60 {{ $pill($child->status) }}">
+                                            {{ $child->status }}
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="rounded-full px-3 py-1 text-xs font-medium capitalize {{ $pill($child->status) }}">
                                         {{ $child->status }}
-                                    </button>
-                                </form>
-                                <form method="POST" action="{{ route('admin.categories.destroy', $child) }}"
-                                      onsubmit="return confirm('Delete {{ addslashes($child->name) }}? Products become uncategorized.')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" aria-label="Delete {{ $child->name }}" title="Delete"
-                                            class="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50">
-                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    </button>
-                                </form>
+                                    </span>
+                                @endcan
+                                @can('categories.delete')
+                                    <form method="POST" action="{{ route('admin.categories.destroy', $child) }}"
+                                          onsubmit="return confirm('Delete {{ addslashes($child->name) }}? Products become uncategorized.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" aria-label="Delete {{ $child->name }}" title="Delete"
+                                                class="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        </button>
+                                    </form>
+                                @endcan
                             </li>
                         @endforeach
                     </ul>
@@ -239,10 +259,12 @@
             <div class="rounded-2xl border border-dashed border-slate-700 px-6 py-14 text-center">
                 <p class="text-base font-medium text-white">No categories yet</p>
                 <p class="mt-1 text-sm text-slate-400">Add a parent category first, then group products under it.</p>
-                <button type="button" @click="open = true"
-                        class="mt-5 rounded-xl bg-[#C8A96E] px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-[#d8bb84] transition cursor-pointer">
-                    Add category
-                </button>
+                @can('categories.create')
+                    <button type="button" @click="open = true"
+                            class="mt-5 rounded-xl bg-[#C8A96E] px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-[#d8bb84] transition cursor-pointer">
+                        Add category
+                    </button>
+                @endcan
             </div>
         @endforelse
     </div>

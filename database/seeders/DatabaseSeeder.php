@@ -16,48 +16,12 @@ use App\Modules\LoyaltyPoints\Models\WalletTransaction;
 use App\Modules\Passport\Models\ProductPassport;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
-
-        $permissions = [
-            'admin.access',
-            'products.manage',
-            'collections.manage',
-            'designs.review',
-            'orders.manage',
-            'humanity.manage',
-            'auctions.manage',
-            'finance.view',
-            'studio.submit',
-            'community.vote',
-        ];
-
-        foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission]);
-        }
-
-        $roles = [
-            'super_admin' => $permissions,
-            'design_studio' => ['admin.access', 'designs.review', 'products.manage'],
-            'merchandiser' => ['admin.access', 'products.manage', 'collections.manage', 'auctions.manage'],
-            'manufacturer_tailor' => ['admin.access', 'orders.manage', 'designs.review'],
-            'humanity_manager' => ['admin.access', 'humanity.manage'],
-            'finance' => ['admin.access', 'finance.view', 'orders.manage'],
-            'creator' => ['studio.submit', 'community.vote'],
-            'customer' => ['studio.submit', 'community.vote'],
-        ];
-
-        foreach ($roles as $roleName => $rolePermissions) {
-            $role = Role::firstOrCreate(['name' => $roleName]);
-            $role->syncPermissions($rolePermissions);
-        }
+        $this->call(RbacSeeder::class);
 
         $admin = User::updateOrCreate(
             ['email' => 'admin@ltjfashion.com'],
@@ -65,6 +29,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'LTJ Super Admin',
                 'password' => Hash::make('password'),
                 'role' => 'super_admin',
+                'status' => 'active',
                 'membership_tier' => 'legacy',
                 'points_balance' => 25000,
                 'anniversary_credit_balance' => 365.00,
@@ -81,6 +46,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Aria Vance',
                 'password' => Hash::make('password'),
                 'role' => 'creator',
+                'status' => 'active',
                 'membership_tier' => 'gold',
                 'points_balance' => 4850,
                 'anniversary_credit_balance' => 120.00,

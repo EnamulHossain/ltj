@@ -19,12 +19,14 @@
                     </div>
 
                     @if ($stages->isEmpty())
-                        <form method="POST" action="{{ route('admin.pipeline.initialize', $collection) }}">
-                            @csrf
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
-                                Initialize 9-Stage Pipeline
-                            </button>
-                        </form>
+                        @can('pipeline.update')
+                            <form method="POST" action="{{ route('admin.pipeline.initialize', $collection) }}">
+                                @csrf
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                                    Initialize 9-Stage Pipeline
+                                </button>
+                            </form>
+                        @endcan
                     @else
                         <div class="text-right">
                             <div class="text-xs text-slate-400">Pipeline Progress</div>
@@ -61,16 +63,20 @@
                                             </span>
                                         </td>
                                         <td class="py-3 text-right">
-                                            <form method="POST" action="{{ route('admin.pipeline.updateStage', $stage) }}" class="inline-flex items-center gap-2">
-                                                @csrf
-                                                @method('PATCH')
-                                                <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                                                    @foreach (['pending', 'in_progress', 'completed'] as $st)
-                                                        <option value="{{ $st }}" @selected($stage->status === $st)>{{ str_replace('_', ' ', ucfirst($st)) }}</option>
-                                                    @endforeach
-                                                </select>
-                                                <button type="submit" class="px-3 py-1 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Save</button>
-                                            </form>
+                                            @can('pipeline.update')
+                                                <form method="POST" action="{{ route('admin.pipeline.updateStage', $stage) }}" class="inline-flex items-center gap-2">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                                                        @foreach (['pending', 'in_progress', 'completed'] as $st)
+                                                            <option value="{{ $st }}" @selected($stage->status === $st)>{{ str_replace('_', ' ', ucfirst($st)) }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <button type="submit" class="px-3 py-1 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Save</button>
+                                                </form>
+                                            @else
+                                                <span class="text-xs text-slate-500">Read-only</span>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @endforeach

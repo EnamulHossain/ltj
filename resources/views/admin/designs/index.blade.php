@@ -39,20 +39,24 @@
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <form method="POST" action="{{ route('admin.designs.updateStatus', $design) }}" class="inline-flex items-center gap-2">
-                                    @csrf
-                                    @method('PATCH')
-                                    <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
-                                        @foreach (['draft', 'pending_review', 'approved', 'rejected', 'in_production'] as $status)
-                                            <option value="{{ $status }}" @selected($design->status === $status)>
-                                                {{ str_replace('_', ' ', ucfirst($status)) }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">
-                                        Update
-                                    </button>
-                                </form>
+                                @can('designs.approve')
+                                    <form method="POST" action="{{ route('admin.designs.updateStatus', $design) }}" class="inline-flex items-center gap-2">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+                                            @foreach (['draft', 'pending_review', 'approved', 'rejected', 'in_production'] as $status)
+                                                <option value="{{ $status }}" @selected($design->status === $status)>
+                                                    {{ str_replace('_', ' ', ucfirst($status)) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">
+                                            Update
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-xs text-slate-500">Read-only</span>
+                                @endcan
                             </td>
                         </tr>
                     @empty

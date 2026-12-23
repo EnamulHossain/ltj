@@ -12,12 +12,15 @@
                     <h2 class="text-base font-semibold text-white">Physical Experience Outlets (2027–2031)</h2>
                     <p class="text-xs text-slate-400">Target: 10 outlets across 10 countries (5 flagship + 5 partner/franchise).</p>
                 </div>
-                <button @click="showOutlet = !showOutlet"
-                        class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
-                    <span x-text="showOutlet ? 'Close Form' : '+ Add Outlet'"></span>
-                </button>
+                @can('experience.create')
+                    <button @click="showOutlet = !showOutlet"
+                            class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                        <span x-text="showOutlet ? 'Close Form' : '+ Add Outlet'"></span>
+                    </button>
+                @endcan
             </div>
 
+            @can('experience.create')
             <div x-show="showOutlet" x-cloak class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
                 <form method="POST" action="{{ route('admin.outlets.store') }}" class="grid md:grid-cols-5 gap-4 items-end">
                     @csrf
@@ -46,6 +49,7 @@
                     </div>
                 </form>
             </div>
+            @endcan
 
             <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
                 <div class="overflow-x-auto">
@@ -75,11 +79,15 @@
                                         </span>
                                     </td>
                                     <td class="px-5 py-3.5 text-right">
-                                        <form method="POST" action="{{ route('admin.outlets.destroy', $outlet) }}" onsubmit="return confirm('Delete this outlet?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
-                                        </form>
+                                        @can('experience.delete')
+                                            <form method="POST" action="{{ route('admin.outlets.destroy', $outlet) }}" onsubmit="return confirm('Delete this outlet?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-slate-500">Read-only</span>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty
@@ -98,12 +106,15 @@
                     <h2 class="text-base font-semibold text-white">Legacy IP & Rights Clearance Gate</h2>
                     <p class="text-xs text-slate-400">Mandatory legal clearance before publishing celebrity or Jackson family heritage collections.</p>
                 </div>
-                <button @click="showClearance = !showClearance"
-                        class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
-                    <span x-text="showClearance ? 'Close Form' : '+ Add Clearance'"></span>
-                </button>
+                @can('experience.create')
+                    <button @click="showClearance = !showClearance"
+                            class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                        <span x-text="showClearance ? 'Close Form' : '+ Add Clearance'"></span>
+                    </button>
+                @endcan
             </div>
 
+            @can('experience.create')
             <div x-show="showClearance" x-cloak class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
                 <form method="POST" action="{{ route('admin.legacy-clearances.store') }}" class="grid md:grid-cols-4 gap-4 items-end">
                     @csrf
@@ -134,6 +145,7 @@
                     </div>
                 </form>
             </div>
+            @endcan
 
             <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
                 <div class="overflow-x-auto">
@@ -163,16 +175,20 @@
                                         {{ $clearance->rights_cleared_at ? $clearance->rights_cleared_at->format('M d, Y') : '—' }}
                                     </td>
                                     <td class="px-5 py-3.5 text-right">
-                                        <form method="POST" action="{{ route('admin.legacy-clearances.update', $clearance) }}" class="inline-flex items-center gap-2">
-                                            @csrf
-                                            @method('PATCH')
-                                            <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                                                @foreach (['pending', 'cleared', 'restricted'] as $status)
-                                                    <option value="{{ $status }}" @selected($clearance->status === $status)>{{ ucfirst($status) }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button type="submit" class="px-3 py-1 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Update</button>
-                                        </form>
+                                        @can('experience.update')
+                                            <form method="POST" action="{{ route('admin.legacy-clearances.update', $clearance) }}" class="inline-flex items-center gap-2">
+                                                @csrf
+                                                @method('PATCH')
+                                                <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                                                    @foreach (['pending', 'cleared', 'restricted'] as $status)
+                                                        <option value="{{ $status }}" @selected($clearance->status === $status)>{{ ucfirst($status) }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="px-3 py-1 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Update</button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-slate-500">Read-only</span>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

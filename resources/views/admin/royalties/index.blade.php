@@ -26,12 +26,15 @@
 
         <div class="flex flex-wrap items-center justify-between gap-4">
             <p class="text-xs text-slate-400">Royalties are settled separately from the closed-loop LTJ Points wallet under formal commercial agreements.</p>
-            <button @click="showCreate = !showCreate"
-                    class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
-                <span x-text="showCreate ? 'Close Form' : '+ New Agreement'"></span>
-            </button>
+            @can('royalties.create')
+                <button @click="showCreate = !showCreate"
+                        class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                    <span x-text="showCreate ? 'Close Form' : '+ New Agreement'"></span>
+                </button>
+            @endcan
         </div>
 
+        @can('royalties.create')
         <div x-show="showCreate" x-cloak class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <form method="POST" action="{{ route('admin.royalties.store') }}" class="grid md:grid-cols-4 gap-4 items-end">
                 @csrf
@@ -61,6 +64,7 @@
                 </div>
             </form>
         </div>
+        @endcan
 
         <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
             <div class="overflow-x-auto">
@@ -86,17 +90,21 @@
                                     <span class="px-2 py-0.5 rounded-full text-[11px] uppercase bg-slate-800 text-slate-200">{{ $agreement->status }}</span>
                                 </td>
                                 <td class="px-5 py-3.5 text-right">
-                                    <form method="POST" action="{{ route('admin.royalties.update', $agreement) }}" class="inline-flex items-center gap-2">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="number" step="0.1" name="royalty_rate" value="{{ $agreement->royalty_rate }}" class="w-16 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                                        <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                                            @foreach (['draft', 'active', 'expired'] as $status)
-                                                <option value="{{ $status }}" @selected($agreement->status === $status)>{{ ucfirst($status) }}</option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit" class="px-3 py-1 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Save</button>
-                                    </form>
+                                    @can('royalties.update')
+                                        <form method="POST" action="{{ route('admin.royalties.update', $agreement) }}" class="inline-flex items-center gap-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="number" step="0.1" name="royalty_rate" value="{{ $agreement->royalty_rate }}" class="w-16 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                                            <select name="status" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                                                @foreach (['draft', 'active', 'expired'] as $status)
+                                                    <option value="{{ $status }}" @selected($agreement->status === $status)>{{ ucfirst($status) }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit" class="px-3 py-1 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold cursor-pointer">Save</button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs text-slate-500">Read-only</span>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty

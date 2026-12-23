@@ -22,6 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
     'email',
     'password',
     'role',
+    'status',
     'membership_tier',
     'points_balance',
     'anniversary_credit_balance',
@@ -33,6 +34,16 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
+
+    /**
+     * Default attribute values for newly instantiated users.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'customer',
+        'status' => 'active',
+    ];
 
     protected function casts(): array
     {
@@ -69,17 +80,29 @@ class User extends Authenticatable
         return $this->hasMany(HumanityImpact::class);
     }
 
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
+    public function isActive(): bool
+    {
+        return ($this->status ?? 'active') === 'active';
+    }
+
     public function isAdminStaff(): bool
     {
-        $adminRoles = [
-            'super_admin',
-            'design_studio',
-            'merchandiser',
-            'manufacturer_tailor',
-            'humanity_manager',
-            'finance',
-        ];
+        if (! $this->isActive()) {
+            return false;
+        }
 
-        return in_array($this->role, $adminRoles, true) || $this->hasAnyRole($adminRoles);
+        return $this->hasRole('super_admin') || $this->can('admin.access');
+    }
+
+    public function primaryRoleLabel(): string
+    {
+        $roleName = $this->getRoleNames()->first() ?? $this->role ?? 'customer';
+
+        return ucwords(str_replace('_', ' ', (string) $roleName));
     }
 }

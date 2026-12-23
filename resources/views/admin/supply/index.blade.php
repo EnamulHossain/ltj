@@ -28,11 +28,14 @@
         <section class="space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-semibold text-white">Global Factory Network</h2>
-                <button @click="showFactory = !showFactory" class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
-                    <span x-text="showFactory ? 'Close' : '+ Add Factory'"></span>
-                </button>
+                @can('supply.create')
+                    <button @click="showFactory = !showFactory" class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                        <span x-text="showFactory ? 'Close' : '+ Add Factory'"></span>
+                    </button>
+                @endcan
             </div>
 
+            @can('supply.create')
             <div x-show="showFactory" x-cloak class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
                 <form method="POST" action="{{ route('admin.supply.factories.store') }}" class="grid md:grid-cols-4 gap-4 items-end">
                     @csrf
@@ -54,6 +57,7 @@
                     </div>
                 </form>
             </div>
+            @endcan
 
             <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
                 <div class="overflow-x-auto">
@@ -75,11 +79,15 @@
                                     <td class="px-5 py-3 text-slate-400 text-xs">{{ $factory->specialty }}</td>
                                     <td class="px-5 py-3 text-[#C8A96E] font-semibold">{{ $factory->target_allocation_pct }}%</td>
                                     <td class="px-5 py-3 text-right">
-                                        <form method="POST" action="{{ route('admin.supply.factories.destroy', $factory) }}" onsubmit="return confirm('Remove factory?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
-                                        </form>
+                                        @can('supply.delete')
+                                            <form method="POST" action="{{ route('admin.supply.factories.destroy', $factory) }}" onsubmit="return confirm('Remove factory?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-slate-500">Read-only</span>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty
@@ -95,11 +103,14 @@
         <section class="space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-semibold text-white">Central Material Bank (60–90 Day Buffer)</h2>
-                <button @click="showMaterial = !showMaterial" class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
-                    <span x-text="showMaterial ? 'Close' : '+ Add Material'"></span>
-                </button>
+                @can('supply.create')
+                    <button @click="showMaterial = !showMaterial" class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                        <span x-text="showMaterial ? 'Close' : '+ Add Material'"></span>
+                    </button>
+                @endcan
             </div>
 
+            @can('supply.create')
             <div x-show="showMaterial" x-cloak class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
                 <form method="POST" action="{{ route('admin.supply.materials.store') }}" class="grid md:grid-cols-6 gap-3 items-end">
                     @csrf
@@ -114,6 +125,7 @@
                     <button type="submit" class="px-4 py-2 rounded-lg bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase cursor-pointer">Save</button>
                 </form>
             </div>
+            @endcan
 
             <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
                 <div class="overflow-x-auto">
@@ -139,11 +151,15 @@
                                     </td>
                                     <td class="px-5 py-3 text-slate-300">{{ number_format($material->quantity_on_hand, 0) }} {{ $material->unit }}</td>
                                     <td class="px-5 py-3 text-right">
-                                        <form method="POST" action="{{ route('admin.supply.materials.destroy', $material) }}" class="inline" onsubmit="return confirm('Delete material?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
-                                        </form>
+                                        @can('supply.delete')
+                                            <form method="POST" action="{{ route('admin.supply.materials.destroy', $material) }}" class="inline" onsubmit="return confirm('Delete material?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-slate-500">Read-only</span>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

@@ -7,12 +7,15 @@
     <div x-data="{ showCreate: false }" class="space-y-6">
         <div class="flex items-center justify-between">
             <p class="text-sm text-slate-400">Manage FAST and PRESTIGE SKUs across Every 45 and Legacy collections.</p>
-            <button @click="showCreate = !showCreate"
-                    class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider hover:bg-[#d8bb84] transition cursor-pointer">
-                <span x-text="showCreate ? 'Close Form' : '+ New Product'"></span>
-            </button>
+            @can('products.create')
+                <button @click="showCreate = !showCreate"
+                        class="px-4 py-2 rounded-xl bg-[#C8A96E] text-slate-950 text-xs font-semibold uppercase tracking-wider hover:bg-[#d8bb84] transition cursor-pointer">
+                    <span x-text="showCreate ? 'Close Form' : '+ New Product'"></span>
+                </button>
+            @endcan
         </div>
 
+        @can('products.create')
         <div x-show="showCreate" x-cloak class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <h2 class="text-sm font-semibold text-white mb-4">Create Product</h2>
             <form method="POST" action="{{ route('admin.products.store') }}" class="grid md:grid-cols-3 gap-4">
@@ -72,6 +75,7 @@
                 </div>
             </form>
         </div>
+        @endcan
 
         <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
             <div class="overflow-x-auto">
@@ -105,11 +109,15 @@
                                 <td class="px-5 py-3.5 text-slate-300">{{ $product->stock_qty }}</td>
                                 <td class="px-5 py-3.5 text-xs">{{ $product->is_customizable ? 'Enabled' : 'Locked' }}</td>
                                 <td class="px-5 py-3.5 text-right">
-                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Delete this product?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
-                                    </form>
+                                    @can('products.delete')
+                                        <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Delete this product?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs text-slate-500">Read-only</span>
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach

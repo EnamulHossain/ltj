@@ -28,6 +28,16 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
+        if (! $request->user()->isActive()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors([
+                'email' => 'This staff account has been deactivated.',
+            ])->onlyInput('email');
+        }
+
         if (! $request->user()->isAdminStaff()) {
             Auth::logout();
 
