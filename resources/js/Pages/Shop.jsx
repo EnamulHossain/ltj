@@ -1,16 +1,20 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import { Crown, Palette, Layers, ShieldCheck, ShoppingBag, Tag, X } from 'lucide-react';
+import { CheckCircle2, Crown, Layers, Palette, RefreshCw, ShieldCheck, ShoppingBag, Sparkles, Tag, X } from 'lucide-react';
 
-export default function Shop({ products = [], activeTier = 'all' }) {
-    const { auth, currency } = usePage().props;
+export default function Shop({ products = [], activeTier = 'all', userBargains = {} }) {
+    const { auth, currency, errors } = usePage().props;
     const rate = currency?.rate || 1;
     const symbol = currency?.symbol || '$';
 
     const [bargainProduct, setBargainProduct] = useState(null);
-    const [offerPrice, setOfferPrice] = useState('');
+    const [loadingOptions, setLoadingOptions] = useState(false);
+    const [modalData, setModalData] = useState(null);
+    const [selectedPrice, setSelectedPrice] = useState(null);
+    const [customPrice, setCustomPrice] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const [modalError, setModalError] = useState('');
 
     const filters = [
         { key: 'all', label: 'All Pieces', href: '/shop' },
@@ -18,22 +22,85 @@ export default function Shop({ products = [], activeTier = 'all' }) {
         { key: 'prestige', label: 'PRESTIGE Legacy', href: '/shop?tier=prestige' },
     ];
 
-    const openBargain = (product) => {
+    const loadBargainModal = async (product) => {
         if (!auth?.user) {
             router.visit('/login');
             return;
         }
+
         setBargainProduct(product);
-        setOfferPrice(String(Math.round(Number(product.base_price) * 0.9)));
+        setModalData(null);
+        setSelectedPrice(null);
+        setCustomPrice('');
+        setModalError('');
+        setLoadingOptions(true);
+
+        try {
+            const response = await fetch(`/products/${product.id}/bargain-options`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+            const json = await response.json();
+            if (!response.ok) {
+                setModalError(json.message || 'Unable to load bargain options.');
+            } else {
+                setModalData(json);
+                if (json.options?.length > 0) {
+                    setSelectedPrice(json.options[0].price);
+                }
+                if (json.floor_price) {
+                    setCustomPrice(String(json.floor_price));
+                }
+            }
+        } catch {
+            setModalError('Network error loading bargain options.');
+        } finally {
+            setLoadingOptions(false);
+        }
     };
 
-    const submitOffer = (e) => {
+    const submitInitialOffer = (e) => {
         e.preventDefault();
-        if (!bargainProduct) return;
+        if (!bargainProduct || selectedPrice === null) return;
         setSubmitting(true);
+        setModalError('');
+
         router.post(
             `/products/${bargainProduct.id}/bargain`,
-            { offered_price: Number(offerPrice) },
+            { offered_price: Number(selectedPrice) },
+            {
+                preserveScroll: true,
+                onSuccess: () => setBargainProduct(null),
+                onError: (errs) => setModalError(errs.offered_price || 'Unable to submit offer.'),
+                onFinish: () => setSubmitting(false),
+            }
+        );
+    };
+
+    const submitReoffer = (e) => {
+        e.preventDefault();
+        const activeOffer = modalData?.active_offer;
+        if (!activeOffer) return;
+        setSubmitting(true);
+        setModalError('');
+
+        router.patch(
+            `/bargains/${activeOffer.id}/reoffer`,
+            { offered_price: Number(customPrice) },
+            {
+                preserveScroll: true,
+                onSuccess: () => setBargainProduct(null),
+                onError: (errs) => setModalError(errs.offered_price || 'Unable to update offer price.'),
+                onFinish: () => setSubmitting(false),
+            }
+        );
+    };
+
+    const acceptCounterOffer = (offerId) => {
+        setSubmitting(true);
+        router.post(
+            `/bargains/${offerId}/accept-counter`,
+            {},
             {
                 preserveScroll: true,
                 onSuccess: () => setBargainProduct(null),
@@ -41,6 +108,74 @@ export default function Shop({ products = [], activeTier = 'all' }) {
             }
         );
     };
+
+    const addBargainToBag = (offerId) => {
+        setSubmitting(true);
+        router.post(
+            `/bargains/${offerId}/add-to-cart`,
+            {},
+            {
+                onFinish: () => setSubmitting(false),
+            }
+        );
+    };
+
+    const renderBargainTrigger = (product) => {
+        const offer = userBargains[product.id];
+
+        if (!product.min_bargain_price) {
+            return null;
+        }
+
+        if (!offer) {
+            return (
+                <button
+                    type="button"
+                    onClick={() => loadBargainModal(product)}
+                    className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-md transition cursor-pointer"
+                >
+                    <Tag className="w-3.5 h-3.5" />
+                    Bargain with Seller (Up to 10% off)
+                </button>
+            );
+        }
+
+        const badgeMap = {
+            pending: {
+                cls: 'text-amber-200 bg-amber-500/15 hover:bg-amber-500/25',
+                label: `Offer Pending ($${Number(offer.offered_price).toFixed(2)})`,
+            },
+            countered: {
+                cls: 'text-sky-200 bg-sky-500/15 hover:bg-sky-500/25',
+                label: `Seller Countered ($${Number(offer.counter_price).toFixed(2)})`,
+            },
+            rejected: {
+                cls: 'text-rose-200 bg-rose-500/15 hover:bg-rose-500/25',
+                label: 'Offer Rejected — Set New Price',
+            },
+            accepted: {
+                cls: 'text-emerald-200 bg-emerald-500/20 hover:bg-emerald-500/30',
+                label: `Accepted ($${Number(offer.effective_price).toFixed(2)}) — View`,
+            },
+        };
+
+        const meta = badgeMap[offer.status] || badgeMap.pending;
+
+        return (
+            <button
+                type="button"
+                onClick={() => loadBargainModal(product)}
+                className={`mt-4 inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-md transition cursor-pointer ${meta.cls}`}
+            >
+                <Tag className="w-3.5 h-3.5" />
+                {meta.label}
+            </button>
+        );
+    };
+
+    const activeOffer = modalData?.active_offer;
+    const minAllowed = modalData?.floor_price ?? 1;
+    const maxAllowed = modalData ? Number((Number(modalData.base_price) - 0.01).toFixed(2)) : undefined;
 
     return (
         <AppLayout>
@@ -104,16 +239,7 @@ export default function Shop({ products = [], activeTier = 'all' }) {
                                 <p className="mt-1 text-xs text-[#C8A96E]/80">{product.collection?.name}</p>
                                 <p className="mt-3 text-sm text-white/60 leading-relaxed">{product.description}</p>
 
-                                {product.min_bargain_price && (
-                                    <button
-                                        type="button"
-                                        onClick={() => openBargain(product)}
-                                        className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1 rounded-md transition cursor-pointer"
-                                    >
-                                        <Tag className="w-3.5 h-3.5" />
-                                        Make an Offer (Bargain Engine)
-                                    </button>
-                                )}
+                                {renderBargainTrigger(product)}
                             </div>
 
                             <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-2">
@@ -150,7 +276,7 @@ export default function Shop({ products = [], activeTier = 'all' }) {
             {/* Bargain Engine Modal */}
             {bargainProduct && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-6">
-                    <div className="w-full max-w-md rounded-2xl border border-[#C8A96E]/40 bg-[#0D0D10] p-7 relative">
+                    <div className="w-full max-w-lg rounded-2xl border border-[#C8A96E]/40 bg-[#0D0D10] p-7 relative">
                         <button
                             type="button"
                             onClick={() => setBargainProduct(null)}
@@ -165,31 +291,154 @@ export default function Shop({ products = [], activeTier = 'all' }) {
                         <h3 className="font-serif text-2xl text-[#F6F2EB]">{bargainProduct.name}</h3>
                         <p className="text-xs text-white/50 mt-1">
                             List Price: ${Number(bargainProduct.base_price).toFixed(2)} USD
+                            {modalData && ` · Max 10% Discount Floor: $${Number(modalData.floor_price).toFixed(2)} USD`}
                         </p>
 
-                        <form onSubmit={submitOffer} className="mt-6 space-y-4">
-                            <div>
-                                <label className="block text-xs uppercase tracking-wider text-white/60 mb-1.5">
-                                    Your Offer (USD)
-                                </label>
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    min="1"
-                                    value={offerPrice}
-                                    onChange={(e) => setOfferPrice(e.target.value)}
-                                    className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-4 py-3 text-lg font-semibold text-[#C8A96E] focus:border-[#C8A96E] focus:outline-none"
-                                    required
-                                />
+                        {(modalError || errors?.offered_price) && (
+                            <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+                                {modalError || errors.offered_price}
                             </div>
-                            <button
-                                type="submit"
-                                disabled={submitting}
-                                className="w-full py-3 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#D8BB84] transition disabled:opacity-60 cursor-pointer"
-                            >
-                                {submitting ? 'Submitting Offer...' : 'Submit Offer'}
-                            </button>
-                        </form>
+                        )}
+
+                        {loadingOptions && (
+                            <div className="py-10 text-center text-sm text-white/60">
+                                Generating your 3 bargain prices...
+                            </div>
+                        )}
+
+                        {/* Initial 3 Random Price Picker */}
+                        {!loadingOptions && modalData && !activeOffer && (
+                            <form onSubmit={submitInitialOffer} className="mt-6 space-y-5">
+                                <div>
+                                    <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-white/65 mb-3">
+                                        <Sparkles className="w-3.5 h-3.5 text-[#C8A96E]" />
+                                        Pick 1 of 3 Random Offer Prices (Max 10% Off)
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {(modalData.options || []).map((opt) => {
+                                            const active = Number(selectedPrice) === Number(opt.price);
+                                            return (
+                                                <button
+                                                    key={opt.price}
+                                                    type="button"
+                                                    onClick={() => setSelectedPrice(opt.price)}
+                                                    className={`rounded-xl border p-4 text-center transition cursor-pointer ${
+                                                        active
+                                                            ? 'border-[#C8A96E] bg-[#C8A96E]/15 text-[#F6F2EB]'
+                                                            : 'border-white/15 bg-[#0A0A0B] text-white/80 hover:border-[#C8A96E]/50'
+                                                    }`}
+                                                >
+                                                    <div className="text-lg font-semibold text-[#C8A96E]">
+                                                        ${Number(opt.price).toFixed(2)}
+                                                    </div>
+                                                    <div className="text-[11px] text-emerald-300 mt-1">
+                                                        {opt.discount_pct}% off
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={submitting || selectedPrice === null}
+                                    className="w-full py-3 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#D8BB84] transition disabled:opacity-60 cursor-pointer"
+                                >
+                                    {submitting ? 'Sending Offer...' : `Send $${Number(selectedPrice || 0).toFixed(2)} Offer to Seller`}
+                                </button>
+                            </form>
+                        )}
+
+                        {/* Pending Offer State */}
+                        {!loadingOptions && activeOffer?.status === 'pending' && (
+                            <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-5 space-y-2">
+                                <div className="text-xs uppercase tracking-wider text-amber-200">Pending Seller Review</div>
+                                <div className="text-2xl font-serif text-[#F6F2EB]">
+                                    ${Number(activeOffer.offered_price).toFixed(2)} USD
+                                </div>
+                                <p className="text-xs text-white/60">
+                                    Attempt #{activeOffer.attempts}. If the seller rejects, you can set a new price right here or from your Dashboard.
+                                </p>
+                            </div>
+                        )}
+
+                        {/* Accepted Offer State */}
+                        {!loadingOptions && activeOffer?.status === 'accepted' && (
+                            <div className="mt-6 space-y-4">
+                                <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-5 space-y-1.5">
+                                    <div className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-emerald-300">
+                                        <CheckCircle2 className="w-4 h-4" /> Offer Accepted by Seller
+                                    </div>
+                                    <div className="text-2xl font-serif text-[#F6F2EB]">
+                                        ${Number(activeOffer.effective_price).toFixed(2)} USD
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    disabled={submitting}
+                                    onClick={() => addBargainToBag(activeOffer.id)}
+                                    className="w-full py-3 rounded-full bg-emerald-400 text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-emerald-300 transition cursor-pointer"
+                                >
+                                    {submitting ? 'Adding...' : `Add to Bag at $${Number(activeOffer.effective_price).toFixed(2)}`}
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Rejected or Countered Offer State -> Customer sets new price */}
+                        {!loadingOptions && activeOffer && ['rejected', 'countered'].includes(activeOffer.status) && (
+                            <div className="mt-6 space-y-5">
+                                <div className={`rounded-xl border p-4 space-y-1 ${
+                                    activeOffer.status === 'rejected'
+                                        ? 'border-rose-500/30 bg-rose-500/10'
+                                        : 'border-sky-500/30 bg-sky-500/10'
+                                }`}>
+                                    <div className="text-xs uppercase tracking-wider text-white/80">
+                                        {activeOffer.status === 'rejected'
+                                            ? `Previous Offer Rejected ($${Number(activeOffer.offered_price).toFixed(2)})`
+                                            : `Seller Counter-Offer: $${Number(activeOffer.counter_price).toFixed(2)} USD`}
+                                    </div>
+                                    {activeOffer.rejection_reason && (
+                                        <p className="text-xs text-rose-200">Seller note: {activeOffer.rejection_reason}</p>
+                                    )}
+                                </div>
+
+                                {activeOffer.status === 'countered' && activeOffer.counter_price && (
+                                    <button
+                                        type="button"
+                                        disabled={submitting}
+                                        onClick={() => acceptCounterOffer(activeOffer.id)}
+                                        className="w-full py-3 rounded-full bg-emerald-400 text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-emerald-300 transition cursor-pointer"
+                                    >
+                                        Accept Seller Counter (${Number(activeOffer.counter_price).toFixed(2)})
+                                    </button>
+                                )}
+
+                                <form onSubmit={submitReoffer} className="space-y-3 pt-2 border-t border-white/10">
+                                    <label className="block text-xs uppercase tracking-wider text-white/65">
+                                        Set a New Offer Price (${Number(minAllowed).toFixed(2)} – ${Number(maxAllowed).toFixed(2)} USD)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        min={minAllowed}
+                                        max={maxAllowed}
+                                        value={customPrice}
+                                        onChange={(e) => setCustomPrice(e.target.value)}
+                                        className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-4 py-3 text-lg font-semibold text-[#C8A96E] focus:border-[#C8A96E] focus:outline-none"
+                                        required
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={submitting}
+                                        className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#D8BB84] transition disabled:opacity-60 cursor-pointer"
+                                    >
+                                        <RefreshCw className="w-3.5 h-3.5" />
+                                        {submitting ? 'Submitting...' : 'Submit New Price to Seller'}
+                                    </button>
+                                </form>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

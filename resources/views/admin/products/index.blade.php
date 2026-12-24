@@ -73,11 +73,17 @@
                     <input type="number" name="stock_qty" value="50" required
                            class="w-full rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm text-gray-800 dark:text-white/90">
                 </div>
-                <div class="md:col-span-3 flex items-center justify-between pt-2">
-                    <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
-                        <input type="checkbox" name="is_customizable" value="1" class="rounded border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                        Customizable in Design Studio
-                    </label>
+                <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <div class="flex flex-wrap items-center gap-5">
+                        <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
+                            <input type="checkbox" name="is_customizable" value="1" class="rounded border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                            Customizable in Design Studio
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
+                            <input type="checkbox" name="enable_bargain" value="1" checked class="rounded border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                            Enable Bargain (Max 10% discount)
+                        </label>
+                    </div>
                     <button type="submit" class="px-5 py-2 rounded-lg bg-brand-500 text-white text-xs font-semibold uppercase cursor-pointer">
                         Save Product
                     </button>
@@ -95,6 +101,7 @@
                             <th class="px-5 py-3.5">Product</th>
                             <th class="px-5 py-3.5">Collection</th>
                             <th class="px-5 py-3.5">Category</th>
+                            <th class="px-5 py-3.5">Brand</th>
                             <th class="px-5 py-3.5">Tier</th>
                             <th class="px-5 py-3.5">Price</th>
                             <th class="px-5 py-3.5">Stock</th>
@@ -109,6 +116,7 @@
                                 <td class="px-5 py-3.5 font-medium text-gray-800 dark:text-white/90">{{ $product->name }}</td>
                                 <td class="px-5 py-3.5 text-gray-700 dark:text-gray-300">{{ $product->collection?->name ?? '—' }}</td>
                                 <td class="px-5 py-3.5 text-gray-700 dark:text-gray-300">{{ $product->category?->full_name ?? '—' }}</td>
+                                <td class="px-5 py-3.5 text-gray-700 dark:text-gray-300">{{ $product->brand?->name ?? '—' }}</td>
                                 <td class="px-5 py-3.5">
                                     <span class="px-2 py-0.5 rounded-full text-[11px] uppercase {{ $product->tier === 'prestige' ? 'bg-brand-50 dark:bg-brand-500/15 text-brand-500 dark:text-brand-400' : 'bg-blue-light-50 dark:bg-blue-light-500/15 text-blue-light-500' }}">
                                         {{ $product->tier }}

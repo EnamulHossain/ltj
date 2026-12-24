@@ -35,20 +35,33 @@ export default function Cart({ items = [], subtotal = 0 }) {
                             {items.map((item) => (
                                 <div key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 flex items-center justify-between gap-4">
                                     <div>
-                                        <span className="text-[10px] font-mono uppercase text-[#C8A96E]">{item.product?.sku}</span>
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[10px] font-mono uppercase text-[#C8A96E]">{item.product?.sku}</span>
+                                            {item.bargain_offer_id && (
+                                                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">
+                                                    Bargain Price
+                                                </span>
+                                            )}
+                                        </div>
                                         <h3 className="font-medium text-[#F6F2EB]">{item.product?.name}</h3>
                                         <div className="text-xs text-white/50 mt-0.5">${Number(item.unit_price).toFixed(2)} each</div>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <select
-                                            value={item.quantity}
-                                            onChange={(e) => updateQty(item.id, Number(e.target.value))}
-                                            className="rounded-lg bg-[#0A0A0B] border border-white/15 px-2.5 py-1.5 text-sm text-white"
-                                        >
-                                            {[1, 2, 3, 4, 5, 10].map((n) => (
-                                                <option key={n} value={n}>{n}</option>
-                                            ))}
-                                        </select>
+                                        {item.bargain_offer_id ? (
+                                            <span className="rounded-lg bg-[#0A0A0B] border border-white/15 px-3 py-1.5 text-xs text-white/70">
+                                                Qty: 1
+                                            </span>
+                                        ) : (
+                                            <select
+                                                value={item.quantity}
+                                                onChange={(e) => updateQty(item.id, Number(e.target.value))}
+                                                className="rounded-lg bg-[#0A0A0B] border border-white/15 px-2.5 py-1.5 text-sm text-white"
+                                            >
+                                                {[1, 2, 3, 4, 5, 10].map((n) => (
+                                                    <option key={n} value={n}>{n}</option>
+                                                ))}
+                                            </select>
+                                        )}
                                         <span className="w-20 text-right font-semibold text-[#F6F2EB]">
                                             ${(Number(item.unit_price) * item.quantity).toFixed(2)}
                                         </span>

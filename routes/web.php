@@ -7,6 +7,7 @@ use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\CommunityController;
 use App\Http\Controllers\Customer\CreatorController;
+use App\Http\Controllers\Customer\CurrencyController;
 use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\ExchangeController;
 use App\Http\Controllers\Customer\HomeController;
@@ -27,7 +28,7 @@ Route::middleware([HandleInertiaRequests::class])->group(function (): void {
     Route::get('/exchange', [ExchangeController::class, 'index'])->name('exchange.index');
     Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
     Route::get('/humanity-wall', [HumanityWallController::class, 'index'])->name('humanity.wall');
-    Route::post('/currency', [\App\Http\Controllers\Customer\CurrencyController::class, 'switch'])->name('currency.switch');
+    Route::post('/currency', [CurrencyController::class, 'switch'])->name('currency.switch');
     Route::get('/passport/{qrCode}', [PassportController::class, 'show'])->name('passport.show');
 
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -56,7 +57,11 @@ Route::middleware([HandleInertiaRequests::class])->group(function (): void {
         Route::post('/community', [CommunityController::class, 'store'])->name('community.store');
         Route::post('/community/follow/{user}', [CommunityController::class, 'follow'])->name('community.follow');
         Route::post('/community/polls/{poll}/vote', [CommunityController::class, 'votePoll'])->name('community.polls.vote');
+        Route::get('/products/{product}/bargain-options', [BargainController::class, 'options'])->name('bargain.options');
         Route::post('/products/{product}/bargain', [BargainController::class, 'store'])->name('bargain.store');
+        Route::patch('/bargains/{offer}/reoffer', [BargainController::class, 'reoffer'])->name('bargain.reoffer');
+        Route::post('/bargains/{offer}/accept-counter', [BargainController::class, 'acceptCounter'])->name('bargain.acceptCounter');
+        Route::post('/bargains/{offer}/add-to-cart', [BargainController::class, 'addToCart'])->name('bargain.addToCart');
         Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
     });
 });

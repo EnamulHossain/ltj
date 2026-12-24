@@ -3,6 +3,7 @@
 namespace App\Modules\Commerce\Models;
 
 use App\Models\User;
+use App\Modules\CommercialEngines\Models\BargainOffer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,6 +13,7 @@ class CartItem extends Model
         'user_id',
         'session_id',
         'product_id',
+        'bargain_offer_id',
         'quantity',
         'unit_price',
         'customization_snapshot',
@@ -34,5 +36,10 @@ class CartItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function bargainOffer(): BelongsTo
+    {
+        return $this->belongsTo(BargainOffer::class);
     }
 }

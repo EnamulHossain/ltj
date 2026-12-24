@@ -15,7 +15,7 @@ class CartController extends Controller
     public function index(Request $request): Response
     {
         $items = $this->cartQuery($request)
-            ->with('product:id,sku,name,slug,tier,base_price,stock_qty,is_customizable')
+            ->with(['product:id,sku,name,slug,tier,base_price,stock_qty,is_customizable', 'bargainOffer:id,status,offered_price,counter_price,redeemed_at,expires_at'])
             ->get();
 
         $subtotal = $items->sum(fn (CartItem $item) => (float) $item->unit_price * $item->quantity);
@@ -39,6 +39,7 @@ class CartController extends Controller
 
         $existing = $this->cartQuery($request)
             ->where('product_id', $product->id)
+            ->whereNull('bargain_offer_id')
             ->first();
 
         if ($existing) {
@@ -67,6 +68,10 @@ class CartController extends Controller
         $data = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
+
+        if ($cartItem->bargain_offer_id !== null && (int) $data['quantity'] !== 1) {
+            abort(422, 'Negotiated bargain items are limited to quantity 1.');
+        }
 
         $cartItem->update(['quantity' => $data['quantity']]);
 

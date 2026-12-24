@@ -34,7 +34,7 @@ class CheckoutController extends Controller
         return Inertia::render('Checkout', [
             'items' => $items,
             'subtotal' => $subtotal,
-            'maxPointsRedeemable' => min($user->points_balance, (int) floor($subtotal * 100)),
+            'maxPointsRedeemable' => min((int) ($user->points_balance ?? 0), (int) floor($subtotal * 100)),
             'availableCredit' => (float) $user->anniversary_credit_balance,
         ]);
     }
@@ -50,18 +50,29 @@ class CheckoutController extends Controller
             'preferred_delivery_date' => ['nullable', 'date', 'after_or_equal:today'],
         ]);
 
-        $items = CartItem::where('user_id', $user->id)->with('product')->get();
+        $items = CartItem::where('user_id', $user->id)->with(['product', 'bargainOffer'])->get();
         if ($items->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your bag is empty.');
         }
 
         $order = DB::transaction(function () use ($user, $items, $data, $request): Order {
+            $hasBargainItem = false;
+            foreach ($items as $item) {
+                if ($item->bargain_offer_id !== null) {
+                    $offer = $item->bargainOffer;
+                    if (! $offer || ! $offer->isRedeemable()) {
+                        abort(422, 'A bargain offer in your bag is no longer valid or has already been redeemed.');
+                    }
+                    $hasBargainItem = true;
+                }
+            }
+
             $subtotal = round($items->sum(fn (CartItem $item) => (float) $item->unit_price * $item->quantity), 2);
 
             // Closed-loop points rule: 100 LTJ Points = $1 USD
             $pointsRequested = (int) ($data['points_to_redeem'] ?? 0);
-            $maxPoints = min($user->points_balance, (int) floor($subtotal * 100));
-            $pointsRedeemed = min($pointsRequested, $maxPoints);
+            $maxPoints = min((int) ($user->points_balance ?? 0), (int) floor($subtotal * 100));
+            $pointsRedeemed = max(0, min($pointsRequested, $maxPoints));
             $pointsDiscount = round($pointsRedeemed / 100, 2);
 
             $remainingAfterPoints = max(0, round($subtotal - $pointsDiscount, 2));
@@ -78,7 +89,7 @@ class CheckoutController extends Controller
             $order = Order::create([
                 'order_number' => $orderNumber,
                 'user_id' => $user->id,
-                'order_type' => 'standard',
+                'order_type' => $hasBargainItem ? 'bargain' : 'standard',
                 'subtotal' => $subtotal,
                 'points_redeemed' => $pointsRedeemed,
                 'total_amount' => $total,
@@ -101,6 +112,10 @@ class CheckoutController extends Controller
                     'line_total' => round((float) $item->unit_price * $item->quantity, 2),
                     'customization_snapshot' => $item->customization_snapshot,
                 ]);
+
+                if ($item->bargainOffer) {
+                    $item->bargainOffer->update(['redeemed_at' => now()]);
+                }
             }
 
             if ($pointsRedeemed > 0) {

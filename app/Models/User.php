@@ -43,6 +43,9 @@ class User extends Authenticatable
     protected $attributes = [
         'role' => 'customer',
         'status' => 'active',
+        'membership_tier' => 'citizen',
+        'points_balance' => 0,
+        'anniversary_credit_balance' => 0.00,
     ];
 
     protected function casts(): array

@@ -12,8 +12,8 @@
                 ['name' => 'Products', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => 'admin.products.*', 'children' => [
                     ['name' => 'All Products', 'route' => 'admin.products.index', 'active' => 'admin.products.*', 'can' => 'products.view'],
                     ['name' => 'Categories', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'can' => 'categories.view'],
-                    ['name' => 'Brands', 'route' => 'admin.brands.index', 'active' => 'admin.brands.*'],
-                    ['name' => 'Sizes', 'route' => 'admin.sizes.index', 'active' => 'admin.sizes.*'],
+                    ['name' => 'Brands', 'route' => 'admin.brands.index', 'active' => 'admin.brands.*', 'can' => 'brands.view'],
+                    ['name' => 'Sizes', 'route' => 'admin.sizes.index', 'active' => 'admin.sizes.*', 'can' => 'sizes.view'],
                 ]],
                 ['name' => 'Bargain Queue', 'icon' => 'chat', 'route' => 'admin.bargains.index', 'active' => 'admin.bargains.*', 'can' => 'bargains.view'],
             ],

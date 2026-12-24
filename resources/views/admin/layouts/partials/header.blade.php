@@ -55,7 +55,7 @@
                         class="absolute end-0 top-full z-999 mt-3 w-65 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark">
                         <div class="px-3 py-2">
                             <span class="block text-sm font-medium text-gray-700 dark:text-gray-400">{{ auth()->user()->name }}</span>
-                            <span class="mt-0.5 block text-xs text-gray-500 capitalize dark:text-gray-400">{{ str_replace('_', ' ', auth()->user()->role) }}</span>
+                            <span class="mt-0.5 block text-xs text-gray-500 capitalize dark:text-gray-400">{{ auth()->user()->primaryRoleLabel() }}</span>
                         </div>
                         <div class="my-2 h-px bg-gray-200 dark:bg-gray-800"></div>
                         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5">

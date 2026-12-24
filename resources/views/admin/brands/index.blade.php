@@ -35,13 +35,16 @@
                 {{ $brands->count() }} {{ \Illuminate\Support\Str::plural('brand', $brands->count()) }},
                 {{ $brands->where('status', 'active')->count() }} active.
             </p>
-            <button type="button" @click="addNew()"
-                    class="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-brand-600 transition cursor-pointer">
-                + Add brand
-            </button>
+            @can('brands.create')
+                <button type="button" @click="addNew()"
+                        class="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-brand-600 transition cursor-pointer">
+                    + Add brand
+                </button>
+            @endcan
         </div>
 
         {{-- Add brand modal --}}
+        @canany(['brands.create', 'brands.update'])
         <div x-show="open" x-cloak
              class="fixed inset-0 z-99999 flex items-start justify-center overflow-y-auto overscroll-contain p-4 sm:p-8"
              role="dialog" aria-modal="true" aria-labelledby="brand-modal-title">
@@ -126,6 +129,7 @@
                 </form>
             </section>
         </div>
+        @endcanany
 
         {{-- Brand list --}}
         <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/3 overflow-hidden">
@@ -160,30 +164,38 @@
                                 <td class="px-5 py-3.5 max-w-xs text-gray-700 dark:text-gray-300"><span class="line-clamp-2">{{ $brand->description ?: '—' }}</span></td>
                                 <td class="px-5 py-3.5 text-gray-700 dark:text-gray-300">{{ $brand->products_count }}</td>
                                 <td class="px-5 py-3.5">
-                                    <form method="POST" action="{{ route('admin.brands.updateStatus', $brand) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="status" value="{{ $brand->status === 'active' ? 'inactive' : 'active' }}">
-                                        <button type="submit" title="Change to {{ $brand->status === 'active' ? 'inactive' : 'active' }}"
-                                                class="rounded-full px-3 py-1 text-xs font-medium capitalize transition cursor-pointer {{ $brand->status === 'active' ? 'bg-success-50 dark:bg-success-500/15 text-success-600 dark:text-success-500 hover:bg-success-50 hover:dark:bg-success-500/15' : 'bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400 hover:bg-gray-200 hover:dark:bg-gray-700' }}">{{ $brand->status }}</button>
-                                    </form>
+                                    @can('brands.update')
+                                        <form method="POST" action="{{ route('admin.brands.updateStatus', $brand) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="{{ $brand->status === 'active' ? 'inactive' : 'active' }}">
+                                            <button type="submit" title="Change to {{ $brand->status === 'active' ? 'inactive' : 'active' }}"
+                                                    class="rounded-full px-3 py-1 text-xs font-medium capitalize transition cursor-pointer {{ $brand->status === 'active' ? 'bg-success-50 dark:bg-success-500/15 text-success-600 dark:text-success-500 hover:bg-success-50 hover:dark:bg-success-500/15' : 'bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400 hover:bg-gray-200 hover:dark:bg-gray-700' }}">{{ $brand->status }}</button>
+                                        </form>
+                                    @else
+                                        <span class="inline-block rounded-full px-3 py-1 text-xs font-medium capitalize {{ $brand->status === 'active' ? 'bg-success-50 dark:bg-success-500/15 text-success-600 dark:text-success-500' : 'bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400' }}">{{ $brand->status }}</span>
+                                    @endcan
                                 </td>
                                 <td class="px-5 py-3.5 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $brand->created_at->format('M d, Y') }}</td>
                                 <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
-                                    <button type="button" aria-label="Edit {{ $brand->name }}" title="Edit"
-                                            @click="edit(@js(["id" => $brand->id, "name" => $brand->name, "description" => $brand->description, "status" => $brand->status, "logo" => $brand->logo_url, "url" => route("admin.brands.update", $brand)]))"
-                                            class="rounded-lg p-1.5 text-gray-500 dark:text-gray-400 hover:bg-brand-50 hover:dark:bg-brand-500/15 hover:text-brand-500 hover:dark:text-brand-400 transition cursor-pointer">
-                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
-                                    </button>
-                                    <form method="POST" action="{{ route('admin.brands.destroy', $brand) }}" data-confirm="Delete {{ $brand->name }}? Its products will have no brand.">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" aria-label="Delete {{ $brand->name }}" title="Delete"
-                                                class="rounded-lg p-1.5 text-gray-500 dark:text-gray-400 hover:bg-error-50 hover:dark:bg-error-500/15 hover:text-error-600 hover:dark:text-error-500 transition cursor-pointer">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    @can('brands.update')
+                                        <button type="button" aria-label="Edit {{ $brand->name }}" title="Edit"
+                                                @click="edit(@js(["id" => $brand->id, "name" => $brand->name, "description" => $brand->description, "status" => $brand->status, "logo" => $brand->logo_url, "url" => route("admin.brands.update", $brand)]))"
+                                                class="rounded-lg p-1.5 text-gray-500 dark:text-gray-400 hover:bg-brand-50 hover:dark:bg-brand-500/15 hover:text-brand-500 hover:dark:text-brand-400 transition cursor-pointer">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                         </button>
-                                    </form>
+                                    @endcan
+                                    @can('brands.delete')
+                                        <form method="POST" action="{{ route('admin.brands.destroy', $brand) }}" data-confirm="Delete {{ $brand->name }}? Its products will have no brand.">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" aria-label="Delete {{ $brand->name }}" title="Delete"
+                                                    class="rounded-lg p-1.5 text-gray-500 dark:text-gray-400 hover:bg-error-50 hover:dark:bg-error-500/15 hover:text-error-600 hover:dark:text-error-500 transition cursor-pointer">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                            </button>
+                                        </form>
+                                    @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -191,7 +203,9 @@
                             <tr>
                                 <td colspan="6" class="px-6 py-14 text-center">
                                     <p class="text-base font-medium text-gray-800 dark:text-white/90">No brands yet</p>
-                                    <button type="button" @click="addNew()" class="mt-4 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 transition cursor-pointer">Add brand</button>
+                                    @can('brands.create')
+                                        <button type="button" @click="addNew()" class="mt-4 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 transition cursor-pointer">Add brand</button>
+                                    @endcan
                                 </td>
                             </tr>
                         @endforelse

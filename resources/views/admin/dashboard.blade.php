@@ -85,7 +85,9 @@
         <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/3 p-6">
             <div class="flex items-center justify-between mb-5">
                 <h2 class="font-semibold tracking-tight text-gray-800 dark:text-white/90">Pending Community Designs</h2>
-                <a href="{{ route('admin.designs.index') }}" class="text-xs font-medium text-brand-500 dark:text-brand-400 hover:underline">Open Queue →</a>
+                @can('designs.view')
+                    <a href="{{ route('admin.designs.index') }}" class="text-xs font-medium text-brand-500 dark:text-brand-400 hover:underline">Open Queue →</a>
+                @endcan
             </div>
             <div class="space-y-3">
                 @forelse ($pendingDesigns as $design)

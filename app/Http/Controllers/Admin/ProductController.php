@@ -40,10 +40,15 @@ class ProductController extends Controller
             'base_price' => ['required', 'numeric', 'min:0'],
             'stock_qty' => ['required', 'integer', 'min:0'],
             'is_customizable' => ['nullable', 'boolean'],
+            'enable_bargain' => ['nullable', 'boolean'],
         ]);
 
         $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
         $data['is_customizable'] = $request->boolean('is_customizable');
+        $data['min_bargain_price'] = $request->boolean('enable_bargain', true)
+            ? round((float) $data['base_price'] * 0.90, 2)
+            : null;
+        unset($data['enable_bargain']);
         $data['status'] = 'active';
 
         Product::create($data);
