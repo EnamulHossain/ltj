@@ -8,6 +8,7 @@ use App\Modules\Commerce\Models\Order;
 use App\Modules\CommercialEngines\Models\Auction;
 use App\Modules\Creators\Models\CommunityDesign;
 use App\Modules\Humanity\Models\HumanityImpact;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -36,6 +37,34 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('admin.dashboard', compact('kpis', 'recentOrders', 'pendingDesigns'));
+        $monthlySales = $this->monthlySales();
+
+        return view('admin.dashboard', compact('kpis', 'recentOrders', 'pendingDesigns', 'monthlySales'));
+    }
+
+    /**
+     * Paid revenue for each of the last 12 months, oldest first.
+     *
+     * @return array{categories: list<string>, data: list<float>}
+     */
+    private function monthlySales(): array
+    {
+        $start = Carbon::now()->startOfMonth()->subMonths(11);
+
+        $totals = Order::where('payment_status', 'paid')
+            ->where('created_at', '>=', $start)
+            ->get(['total_amount', 'created_at'])
+            ->groupBy(fn (Order $order): string => $order->created_at->format('Y-m'))
+            ->map(fn ($orders): float => round((float) $orders->sum('total_amount'), 2));
+
+        $categories = [];
+        $data = [];
+        for ($i = 0; $i < 12; $i++) {
+            $month = $start->copy()->addMonths($i);
+            $categories[] = $month->format('M');
+            $data[] = $totals->get($month->format('Y-m'), 0.0);
+        }
+
+        return ['categories' => $categories, 'data' => $data];
     }
 }

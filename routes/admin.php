@@ -13,8 +13,8 @@ use App\Http\Controllers\Admin\PipelineController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RoyaltyController;
-use App\Http\Controllers\Admin\StaffUserController;
 use App\Http\Controllers\Admin\SizeController;
+use App\Http\Controllers\Admin\StaffUserController;
 use App\Http\Controllers\Admin\SupplyController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -47,12 +47,11 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::post('/products', [ProductController::class, 'store'])->middleware('permission:products.create')->name('products.store');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->middleware('permission:products.delete')->name('products.destroy');
 
-<<<<<<< HEAD
     Route::get('/categories', [ProductController::class, 'categories'])->middleware('permission:categories.view')->name('categories.index');
     Route::post('/categories', [ProductController::class, 'storeCategory'])->middleware('permission:categories.create')->name('categories.store');
     Route::patch('/categories/{category}/status', [ProductController::class, 'updateCategoryStatus'])->middleware('permission:categories.update')->name('categories.updateStatus');
     Route::delete('/categories/{category}', [ProductController::class, 'destroyCategory'])->middleware('permission:categories.delete')->name('categories.destroy');
-=======
+
     Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
     Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
     Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
@@ -66,7 +65,6 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
 
     Route::get('/designs', [DesignController::class, 'index'])->name('designs.index');
     Route::patch('/designs/{design}/status', [DesignController::class, 'updateStatus'])->name('designs.updateStatus');
->>>>>>> 7de9751 (Enhance Admin Dashboard and Layout)
 
     Route::get('/designs', [DesignController::class, 'index'])->middleware('permission:designs.view')->name('designs.index');
     Route::patch('/designs/{design}/status', [DesignController::class, 'updateStatus'])->middleware('permission:designs.approve')->name('designs.updateStatus');

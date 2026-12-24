@@ -1,306 +1,774 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap') layer(base);
+@import 'tailwindcss' source(none);
+
+
+@source '../views/admin';
+@source '../views/errors';
+@source '../views/components';
+@source '../js/admin.js';
+@source '../js/admin';
+@source '../../app/Support';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --color-gold: #D4B475;
-    --color-gold-light: #EAD1A1;
+  --font-*: initial;
+  --font-outfit: Outfit, sans-serif;
 
-    /* Obsidian Velvet & Midnight Slate Dark Surfaces */
-    --color-slate-950: #0B0E14;
-    --color-slate-900: #121620;
-    --color-slate-800: #1E2534;
-    --color-slate-700: #2B3448;
-    --color-slate-600: #3B465E;
-    --color-slate-500: #6B7894;
-    --color-slate-400: #94A2B8;
-    --color-slate-300: #CBD5E1;
-    --color-slate-200: #E6ECF5;
+  --breakpoint-*: initial;
+  --breakpoint-2xsm: 375px;
+  --breakpoint-xsm: 425px;
+  --breakpoint-3xl: 2000px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --text-title-2xl: 72px;
+  --text-title-2xl--line-height: 90px;
+  --text-title-xl: 60px;
+  --text-title-xl--line-height: 72px;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 30px;
+  --text-title-md: 36px;
+  --text-title-md--line-height: 44px;
+  --text-heading-one: 64px;
+  --text-heading-one--line-height: 80px;
+  --text-heading-two: 56px;
+  --text-heading-two--line-height: 72px;
+  --text-heading-three: 48px;
+  --text-heading-three--line-height: 60px;
+  --text-heading-four: 40px;
+  --text-heading-four--line-height: 48px;
+  --text-heading-five: 32px;
+  --text-heading-five--line-height: 40px;
+  --text-heading-six: 24px;
+  --text-heading-six--line-height: 32px;
+  --text-title-sm: 18px;
+  --text-title-sm--line-height: 28px;
+  --text-theme-xl: 20px;
+  --text-theme-xl--line-height: 30px;
+  --text-theme-sm: 14px;
+  --text-theme-sm--line-height: 20px;
+  --text-theme-xs: 12px;
+  --text-theme-xs--line-height: 18px;
+
+  --color-current: currentColor;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+  --color-black: #101828;
+
+  --color-brand-25: #f2f7ff;
+  --color-brand-50: #ecf3ff;
+  --color-brand-100: #dde9ff;
+  --color-brand-200: #c2d6ff;
+  --color-brand-300: #9cb9ff;
+  --color-brand-400: #7592ff;
+  --color-brand-500: #465fff;
+  --color-brand-600: #3641f5;
+  --color-brand-700: #2a31d8;
+  --color-brand-800: #252dae;
+  --color-brand-900: #262e89;
+  --color-brand-950: #161950;
+
+  --color-blue-light-25: #f5fbff;
+  --color-blue-light-50: #f0f9ff;
+  --color-blue-light-100: #e0f2fe;
+  --color-blue-light-200: #b9e6fe;
+  --color-blue-light-300: #7cd4fd;
+  --color-blue-light-400: #36bffa;
+  --color-blue-light-500: #0ba5ec;
+  --color-blue-light-600: #0086c9;
+  --color-blue-light-700: #026aa2;
+  --color-blue-light-800: #065986;
+  --color-blue-light-900: #0b4a6f;
+  --color-blue-light-950: #062c41;
+
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f2f4f7;
+  --color-gray-200: #e4e7ec;
+  --color-gray-300: #d0d5dd;
+  --color-gray-400: #98a2b3;
+  --color-gray-500: #667085;
+  --color-gray-600: #475467;
+  --color-gray-700: #344054;
+  --color-gray-800: #1d2939;
+  --color-gray-900: #101828;
+  --color-gray-950: #0c111d;
+  --color-gray-dark: #1a2231;
+
+  --color-orange-25: #fffaf5;
+  --color-orange-50: #fff6ed;
+  --color-orange-100: #ffead5;
+  --color-orange-200: #fddcab;
+  --color-orange-300: #feb273;
+  --color-orange-400: #fd853a;
+  --color-orange-500: #fb6514;
+  --color-orange-600: #ec4a0a;
+  --color-orange-700: #c4320a;
+  --color-orange-800: #9c2a10;
+  --color-orange-900: #7e2410;
+  --color-orange-950: #511c10;
+
+  --color-success-25: #f6fef9;
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-200: #a6f4c5;
+  --color-success-300: #6ce9a6;
+  --color-success-400: #32d583;
+  --color-success-500: #12b76a;
+  --color-success-600: #039855;
+  --color-success-700: #027a48;
+  --color-success-800: #05603a;
+  --color-success-900: #054f31;
+  --color-success-950: #053321;
+
+  --color-error-25: #fffbfa;
+  --color-error-50: #fef3f2;
+  --color-error-100: #fee4e2;
+  --color-error-200: #fecdca;
+  --color-error-300: #fda29b;
+  --color-error-400: #f97066;
+  --color-error-500: #f04438;
+  --color-error-600: #d92d20;
+  --color-error-700: #b42318;
+  --color-error-800: #912018;
+  --color-error-900: #7a271a;
+  --color-error-950: #55160c;
+
+  --color-warning-25: #fffcf5;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fef0c7;
+  --color-warning-200: #fedf89;
+  --color-warning-300: #fec84b;
+  --color-warning-400: #fdb022;
+  --color-warning-500: #f79009;
+  --color-warning-600: #dc6803;
+  --color-warning-700: #b54708;
+  --color-warning-800: #93370d;
+  --color-warning-900: #7a2e0e;
+  --color-warning-950: #4e1d09;
+
+  --color-theme-pink-500: #ee46bc;
+
+  --color-theme-purple-500: #7a5af8;
+
+  --shadow-theme-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-theme-lg: 0px 12px 16px -4px rgba(16, 24, 40, 0.08),
+    0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  --shadow-theme-xl: 0px 20px 24px -4px rgba(16, 24, 40, 0.08),
+    0px 8px 8px -4px rgba(16, 24, 40, 0.03);
+  --shadow-datepicker: -5px 0 0 #262d3c, 5px 0 0 #262d3c;
+  --shadow-focus-ring: 0px 0px 0px 4px rgba(70, 95, 255, 0.12);
+  --shadow-slider-navigation: 0px 1px 2px 0px rgba(16, 24, 40, 0.1),
+    0px 1px 3px 0px rgba(16, 24, 40, 0.1);
+  --shadow-tooltip: 0px 4px 6px -2px rgba(16, 24, 40, 0.05),
+    -8px 0px 20px 8px rgba(16, 24, 40, 0.05);
+
+  --drop-shadow-4xl: 0 35px 35px rgba(0, 0, 0, 0.25), 0 45px 65px rgba(0, 0, 0, 0.15);
+
+  --z-index-1: 1;
+  --z-index-9: 9;
+  --z-index-99: 99;
+  --z-index-999: 999;
+  --z-index-9999: 9999;
+  --z-index-99999: 99999;
+  --z-index-999999: 999999;
 }
 
-[x-cloak] {
-    display: none !important;
-}
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
 
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
 @layer base {
-    html {
-        color-scheme: dark;
-    }
-
-    body {
-        font-family: var(--font-sans);
-        background-color: #090B10;
-        color: #E6ECF5;
-    }
-
-    ::selection {
-        background-color: rgba(212, 180, 117, 0.28);
-        color: #FAF5E8;
-    }
+  html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+  }
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  body {
+    @apply relative font-normal font-outfit z-1 bg-gray-50 dark:bg-gray-900;
+  }
 }
 
-.admin-scroll::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-.admin-scroll::-webkit-scrollbar-track {
-    background: transparent;
-}
-.admin-scroll::-webkit-scrollbar-thumb {
-    background: rgba(148, 162, 184, 0.2);
-    border-radius: 999px;
-}
-.admin-scroll::-webkit-scrollbar-thumb:hover {
-    background: rgba(212, 180, 117, 0.55);
+@utility menu-item {
+  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm;
 }
 
-/* =====================================================================
-   Obsidian Velvet & Champagne Gold Dark Mode Polish
-   Applies seamlessly across every admin page inside .admin-dark
-   ===================================================================== */
-.admin-dark {
-    color-scheme: dark;
-    background-color: #090B10;
-    background-image:
-        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(212, 180, 117, 0.065), transparent 65%),
-        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(56, 189, 248, 0.035), transparent 60%);
-    background-attachment: fixed;
-    color: #E6ECF5;
+@utility menu-item-active {
+  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
 }
 
-/* Elevated Cards & Surfaces */
-.admin-dark .bg-slate-900 {
-    background-color: #121620;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.04),
-        0 12px 32px -18px rgba(0, 0, 0, 0.72);
+@utility menu-item-inactive {
+  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-700 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
 }
 
-.admin-dark .rounded-2xl.bg-slate-900 {
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+@utility menu-item-icon {
+  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400;
 }
 
-.admin-dark .rounded-2xl.bg-slate-900:hover {
-    border-color: rgba(43, 52, 72, 0.95);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.055),
-        0 16px 38px -18px rgba(0, 0, 0, 0.8);
+@utility menu-item-icon-active {
+  @apply text-brand-500 dark:text-brand-400;
 }
 
-/* Crisp Hairline Borders */
-.admin-dark .border-slate-800 {
-    border-color: #1E2534;
+@utility menu-item-icon-inactive {
+  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
 }
 
-.admin-dark .divide-slate-800 > :not(:first-child),
-.admin-dark .divide-slate-800\/70 > :not(:first-child) {
-    border-color: rgba(30, 37, 52, 0.8);
+/* @utility menu-item-arrow {
+  @apply relative;
+} */
+
+@utility menu-item-arrow-active {
+  @apply rotate-180 text-brand-500 dark:text-brand-400;
 }
 
-/* Refined Table Headers & Row Hover */
-.admin-dark thead.bg-slate-950\/60 {
-    background-color: rgba(11, 14, 20, 0.78);
+@utility menu-dropdown-item {
+  @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-theme-sm font-medium;
 }
 
-.admin-dark tbody tr {
-    transition: background-color 140ms ease;
+@utility menu-dropdown-item-active {
+  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
 }
 
-.admin-dark tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.02);
+@utility menu-dropdown-item-inactive {
+  @apply text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5;
 }
 
-/* Harmonized Champagne Gold across all existing utility classes */
-.admin-dark .text-\[\#C8A96E\] {
-    color: #D4B475;
+@utility menu-dropdown-badge {
+  @apply text-success-600 dark:text-success-500 block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase;
 }
 
-.admin-dark button.bg-\[\#C8A96E\],
-.admin-dark a.bg-\[\#C8A96E\] {
-    background: linear-gradient(135deg, #E2C68A 0%, #C9A663 100%);
-    color: #090B10;
-    box-shadow: 0 4px 14px -4px rgba(212, 180, 117, 0.45);
-    transition: filter 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+@utility menu-dropdown-badge-active {
+  @apply bg-success-100 dark:bg-success-500/20;
 }
 
-.admin-dark button.bg-\[\#C8A96E\]:hover,
-.admin-dark a.bg-\[\#C8A96E\]:hover {
-    filter: brightness(1.06);
-    box-shadow: 0 6px 18px -4px rgba(212, 180, 117, 0.58);
+@utility menu-dropdown-badge-inactive {
+  @apply bg-success-50 group-hover:bg-success-100 dark:bg-success-500/15 dark:group-hover:bg-success-500/20;
 }
 
-.admin-dark button.bg-\[\#C8A96E\]:active,
-.admin-dark a.bg-\[\#C8A96E\]:active {
-    transform: translateY(0.5px);
+@utility menu-dropdown-badge-pro {
+  @apply text-brand-600 dark:text-brand-500 block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase;
 }
 
-/* Tactile Form Inputs, Selects & Textareas */
-.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.admin-dark select,
-.admin-dark textarea {
-    background-color: #0A0D13;
-    border-color: #242E42;
-    color: #F1F5F9;
-    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+@utility menu-dropdown-badge-pro-active {
+  @apply bg-brand-100 dark:bg-brand-500/20;
 }
 
-.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"])::placeholder,
-.admin-dark textarea::placeholder {
-    color: #5C6A85;
+@utility menu-dropdown-badge-pro-inactive {
+  @apply bg-brand-50 group-hover:bg-brand-100 dark:bg-brand-500/15 dark:group-hover:bg-brand-500/20;
 }
 
-.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover,
-.admin-dark select:hover,
-.admin-dark textarea:hover {
-    border-color: #33405A;
+@utility no-scrollbar {
+  /* Chrome, Safari and Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
-.admin-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
-.admin-dark select:focus,
-.admin-dark textarea:focus {
-    outline: none;
-    background-color: #0D1119;
-    border-color: #D4B475;
-    box-shadow: 0 0 0 3px rgba(212, 180, 117, 0.14);
+@utility custom-scrollbar {
+  &::-webkit-scrollbar {
+    @apply size-1.5;
+  }
+
+  &::-webkit-scrollbar-track {
+    @apply rounded-full;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    @apply bg-gray-200 rounded-full dark:bg-gray-700;
+  }
+}
+@layer utilities {
+  /* For Remove Date Icon */
+  input[type='date']::-webkit-inner-spin-button,
+  input[type='time']::-webkit-inner-spin-button,
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    display: none;
+    -webkit-appearance: none;
+  }
 }
 
-/* Crisp Semantic Status Text */
-.admin-dark .text-emerald-300,
-.admin-dark .text-emerald-200 {
-    color: #34D399;
+.tableCheckbox:checked ~ span span {
+  @apply opacity-100;
+}
+.tableCheckbox:checked ~ span {
+  @apply border-brand-500 bg-brand-500;
 }
 
-.admin-dark .text-amber-300 {
-    color: #FBBF24;
+/* third-party libraries CSS */
+.apexcharts-canvas,
+.apexcharts-canvas * {
+  direction: ltr !important;
 }
 
-.admin-dark .text-sky-300 {
-    color: #38BDF8;
+.apexcharts-legend-text {
+  @apply ps-5! text-gray-700! dark:text-gray-400!;
 }
 
-.admin-dark .text-rose-300,
-.admin-dark .text-rose-200 {
-    color: #FB7185;
+.apexcharts-text {
+  @apply !fill-gray-700 dark:!fill-gray-400;
 }
 
-/* Ambient Login Surface */
-.admin-auth-bg {
-    background-color: #090B10;
-    background-image:
-        radial-gradient(ellipse 65% 55% at 50% 0%, rgba(212, 180, 117, 0.1), transparent 70%),
-        radial-gradient(ellipse 50% 40% at 85% 90%, rgba(56, 189, 248, 0.05), transparent 65%);
+.apexcharts-tooltip.apexcharts-theme-light,
+.apexcharts-tooltip {
+  --apx-tt-border: var(--color-gray-200);
+  @apply gap-1 rounded-lg! border-gray-200! bg-white! p-3 shadow-theme-sm! dark:border-gray-800! dark:bg-gray-900!;
 }
 
-/* Sidebar Obsidian Surface */
-.admin-sidebar {
-    background-color: #0D1017;
-    background-image: linear-gradient(180deg, rgba(212, 180, 117, 0.04) 0%, transparent 180px);
+.dark .apexcharts-tooltip {
+  --apx-tt-bg: var(--color-gray-900);
+  --apx-tt-arrow-bg: var(--color-gray-900);
+  --apx-tt-border: var(--color-gray-800);
 }
 
-/* =====================================================================
-   Professional Light Mode Overrides (scoped ONLY to .admin-light main area)
-   Left sidebar remains fixed obsidian (#0D1017) in both modes.
-   ===================================================================== */
-.admin-light {
-    color-scheme: light;
-    background-color: #F4F6F9;
-    color: #0F172A;
+.apexcharts-tooltip-arrow {
+  @apply border-gray-200! bg-white! dark:border-gray-800! dark:bg-gray-900!;
 }
 
-.admin-light .bg-slate-900 {
-    background-color: #FFFFFF !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+.apexcharts-tooltip-marker {
+  @apply me-1.5 size-1.5;
+}
+.apexcharts-tooltip-series-group {
+  @apply p-0!;
+}
+.apexcharts-tooltip-y-group {
+  @apply p-0!;
+}
+.apexcharts-tooltip-title {
+  @apply mb-0! border-b-0! bg-transparent! p-0! text-[10px]! leading-4! text-gray-800! dark:text-white/90!;
+}
+.apexcharts-tooltip-text {
+  @apply text-xs! text-gray-700! dark:text-white/90!;
+}
+.apexcharts-tooltip-text-y-value {
+  @apply font-medium!;
 }
 
-.admin-light .bg-slate-950,
-.admin-light .bg-slate-950\/60 {
-    background-color: #F8FAFC !important;
+.apexcharts-gridline {
+  @apply !stroke-gray-100 dark:!stroke-gray-800;
 }
 
-.admin-light .bg-slate-800 {
-    background-color: #EEF2F6 !important;
+.flatpickr-wrapper {
+  @apply w-full;
+}
+.flatpickr-calendar {
+  @apply mt-2 !rounded-xl bg-black !p-5 !border !border-transparent dark:!border-white/5 !text-gray-500 dark:!bg-gray-dark dark:!text-gray-400 dark:!shadow-theme-xl 2xsm:!w-auto;
+}
+.flatpickr-time input {
+  background-color: #f9fafb !important;
+}
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+  @apply stroke-brand-500;
+}
+.flatpickr-calendar.arrowTop:before,
+.flatpickr-calendar.arrowTop:after {
+  @apply hidden;
+}
+.flatpickr-current-month .cur-month,
+.flatpickr-current-month input.cur-year {
+  @apply !h-auto !pt-0 !text-lg !font-medium !text-gray-800 dark:!text-white/90;
 }
 
-.admin-light .hover\:bg-slate-800\/40:hover {
-    background-color: #F8FAFC !important;
+.flatpickr-prev-month,
+.flatpickr-next-month {
+  @apply !p-0;
 }
 
-.admin-light .bg-emerald-950\/20 {
-    background-color: #ECFDF5 !important;
+.flatpickr-weekdays {
+  @apply h-auto mt-6 mb-4;
 }
 
-.admin-light .border-slate-800,
-.admin-light .border-slate-800\/70,
-.admin-light .divide-slate-800 > :not(:first-child),
-.admin-light .divide-slate-800\/70 > :not(:first-child) {
-    border-color: #E2E8F0 !important;
+.flatpickr-weekday {
+  @apply !text-theme-sm !font-medium !text-gray-500 dark:!text-gray-400;
 }
 
-.admin-light .border-slate-700 {
-    border-color: #CBD5E1 !important;
+.flatpickr-day {
+  @apply !flex !items-center !text-theme-sm !font-medium !text-gray-800 dark:!text-white/90 dark:hover:!border-gray-300 dark:hover:!bg-gray-900;
+}
+.flatpickr-day.nextMonthDay,
+.flatpickr-day.prevMonthDay {
+  @apply !text-gray-400;
+}
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  @apply !top-7 dark:!fill-white dark:!text-white;
+}
+.flatpickr-months .flatpickr-prev-month.flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month.flatpickr-prev-month {
+  @apply !left-7 rtl:!left-auto rtl:!right-7;
+}
+.flatpickr-months .flatpickr-prev-month.flatpickr-next-month,
+.flatpickr-months .flatpickr-next-month.flatpickr-next-month {
+  @apply !right-7 rtl:!right-auto rtl:!left-7;
+}
+span.flatpickr-weekday,
+.flatpickr-months .flatpickr-month {
+  @apply dark:!fill-white dark:!text-white;
+}
+.flatpickr-day.inRange {
+  box-shadow:
+    -5px 0 0 #f9fafb,
+    5px 0 0 #f9fafb !important;
+  @apply dark:!shadow-datepicker;
+}
+.flatpickr-day.inRange,
+.flatpickr-day.prevMonthDay.inRange,
+.flatpickr-day.nextMonthDay.inRange,
+.flatpickr-day.today.inRange,
+.flatpickr-day.prevMonthDay.today.inRange,
+.flatpickr-day.nextMonthDay.today.inRange,
+.flatpickr-day:hover,
+.flatpickr-day.prevMonthDay:hover,
+.flatpickr-day.nextMonthDay:hover,
+.flatpickr-day:focus,
+.flatpickr-day.prevMonthDay:focus,
+.flatpickr-day.nextMonthDay:focus {
+  @apply !border-gray-50 !bg-gray-50 dark:!border-0 dark:!border-white/5 dark:!bg-white/5;
+}
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.selected,
+.flatpickr-day.endRange {
+  @apply !text-white dark:!text-white;
+}
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected.inRange,
+.flatpickr-day.startRange.inRange,
+.flatpickr-day.endRange.inRange,
+.flatpickr-day.selected:focus,
+.flatpickr-day.startRange:focus,
+.flatpickr-day.endRange:focus,
+.flatpickr-day.selected:hover,
+.flatpickr-day.startRange:hover,
+.flatpickr-day.endRange:hover,
+.flatpickr-day.selected.prevMonthDay,
+.flatpickr-day.startRange.prevMonthDay,
+.flatpickr-day.endRange.prevMonthDay,
+.flatpickr-day.selected.nextMonthDay,
+.flatpickr-day.startRange.nextMonthDay,
+.flatpickr-day.endRange.nextMonthDay {
+  background: #465fff;
+  @apply !border-brand-500 !bg-brand-500 hover:!border-brand-500 hover:!bg-brand-500;
+}
+.flatpickr-day.selected.startRange + .endRange:not(:nth-child(7n + 1)),
+.flatpickr-day.startRange.startRange + .endRange:not(:nth-child(7n + 1)),
+.flatpickr-day.endRange.startRange + .endRange:not(:nth-child(7n + 1)) {
+  box-shadow: -10px 0 0 #465fff;
 }
 
-.admin-light .text-white {
-    color: #0F172A !important;
+.flatpickr-months .flatpickr-prev-month svg,
+.flatpickr-months .flatpickr-next-month svg,
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  @apply hover:!fill-none;
+}
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+  fill: none !important;
 }
 
-.admin-light .text-slate-200 {
-    color: #1E293B !important;
+.flatpickr-prev-month svg,
+.flatpickr-next-month svg {
+  @apply rtl:rotate-180;
 }
 
-.admin-light .text-slate-300 {
-    color: #334155 !important;
+.flatpickr-calendar.static {
+  @apply left-0 right-auto rtl:left-auto rtl:right-0;
+}
+.flatpickr-calendar.static.flatpickr-right {
+  @apply right-0 left-auto rtl:right-auto rtl:left-0;
+}
+.flatpickr-calendar.static.flatpickr-left {
+  @apply left-0 right-auto rtl:left-auto rtl:right-0;
+}
+.flatpickr-calendar.hasTime {
+  width: 300px !important;
+}
+.flatpickr-calendar.hasTime .flatpickr-time {
+  border: transparent !important;
+}
+.custom-datepicker .flatpickr-calendar.static.open {
+  left: 0;
+  right: auto;
+}
+[dir="rtl"] .custom-datepicker .flatpickr-calendar.static.open {
+  right: 0;
+  left: auto;
 }
 
-.admin-light .text-slate-400 {
-    color: #475569 !important;
+.api-token-chart .apexcharts-tooltip {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+/* Dashboard header date range pickers (static calendar): align to the input's end so it never opens outside the window. */
+.dashboard-datepicker .flatpickr-calendar.static {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  left: auto;
+  right: 0;
+}
+[dir="rtl"] .dashboard-datepicker .flatpickr-calendar.static {
+  left: 0;
+  right: auto;
 }
 
-.admin-light .text-slate-500 {
-    color: #64748B !important;
+[dir='rtl'] .apexcharts-tooltip {
+  direction: rtl;
+  text-align: right;
 }
 
-.admin-light .text-\[\#C8A96E\] {
-    color: #9A742B !important;
-}
+/* ==========================================================================
+   LTJ admin building blocks (TailAdmin look) used by every admin page
+   ========================================================================== */
+@layer components {
+  .ta-card {
+    @apply rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3;
+  }
+  .ta-card + .ta-card {
+    @apply mt-6;
+  }
+  .ta-card-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4 dark:border-gray-800;
+  }
+  .ta-card-title {
+    @apply text-base font-medium text-gray-800 dark:text-white/90;
+  }
+  .ta-card-body {
+    @apply p-5;
+  }
+  .ta-card-footer {
+    @apply flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 px-5 py-4 dark:border-gray-800;
+  }
 
-.admin-light .text-emerald-300,
-.admin-light .text-emerald-200 {
-    color: #047857 !important;
-}
+  .ta-stat {
+    @apply flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3;
+  }
+  .ta-stat-icon {
+    @apply flex size-12 shrink-0 items-center justify-center rounded-xl text-xl;
+  }
+  .ta-stat-label {
+    @apply text-theme-sm text-gray-500 dark:text-gray-400;
+  }
+  .ta-stat-value {
+    @apply mt-0.5 text-title-sm font-bold text-gray-800 dark:text-white/90;
+  }
 
-.admin-light .text-amber-300 {
-    color: #B45309 !important;
-}
+  .ta-table-wrap {
+    @apply max-w-full overflow-x-auto custom-scrollbar;
+  }
+  .ta-table {
+    @apply w-full text-start text-theme-sm;
+  }
+  .ta-table thead th {
+    @apply border-b border-gray-200 bg-gray-50 px-5 py-3 text-start text-theme-xs font-medium whitespace-nowrap text-gray-500 uppercase dark:border-gray-800 dark:bg-white/3 dark:text-gray-400;
+  }
+  .ta-table tbody tr {
+    @apply border-b border-gray-100 last:border-0 dark:border-gray-800;
+  }
+  .ta-table tbody td {
+    @apply px-5 py-3.5 align-middle text-gray-600 dark:text-gray-400;
+  }
+  .ta-table tbody tr:hover {
+    @apply bg-gray-50/60 dark:bg-white/2;
+  }
 
-.admin-light .text-sky-300 {
-    color: #0369A1 !important;
-}
+  .ta-btn {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap transition focus-visible:ring-3 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .ta-btn-sm {
+    @apply px-3 py-1.5 text-theme-xs;
+  }
+  .ta-btn-icon {
+    @apply size-8 p-0;
+  }
+  .ta-btn-primary {
+    @apply bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 focus-visible:ring-brand-500/20;
+  }
+  .ta-btn-success {
+    @apply bg-success-500 text-white shadow-theme-xs hover:bg-success-600 focus-visible:ring-success-500/20;
+  }
+  .ta-btn-danger {
+    @apply bg-error-500 text-white shadow-theme-xs hover:bg-error-600 focus-visible:ring-error-500/20;
+  }
+  .ta-btn-info {
+    @apply bg-blue-light-500 text-white shadow-theme-xs hover:bg-blue-light-600 focus-visible:ring-blue-light-500/20;
+  }
+  .ta-btn-outline {
+    @apply border-gray-300 bg-white text-gray-700 shadow-theme-xs hover:bg-gray-50 focus-visible:ring-gray-300/50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50;
+  }
 
-.admin-light .text-rose-400,
-.admin-light .text-rose-300,
-.admin-light .text-rose-200 {
-    color: #BE123C !important;
-}
+  .ta-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-theme-xs font-medium whitespace-nowrap uppercase;
+  }
+  .ta-badge-primary {
+    @apply bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400;
+  }
+  .ta-badge-success {
+    @apply bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500;
+  }
+  .ta-badge-danger {
+    @apply bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500;
+  }
+  .ta-badge-warning {
+    @apply bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-orange-400;
+  }
+  .ta-badge-info {
+    @apply bg-blue-light-50 text-blue-light-500 dark:bg-blue-light-500/15;
+  }
+  .ta-badge-gray {
+    @apply bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-white/80;
+  }
+  button.ta-badge {
+    @apply cursor-pointer transition hover:opacity-80;
+  }
 
-.admin-light input,
-.admin-light select,
-.admin-light textarea {
-    background-color: #FFFFFF !important;
-    border-color: #CBD5E1 !important;
-    color: #0F172A !important;
-}
+  .ta-label {
+    @apply mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400;
+  }
+  .ta-input {
+    @apply h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800;
+  }
+  select.ta-input {
+    @apply pe-9;
+  }
+  textarea.ta-input {
+    @apply h-auto;
+  }
+  .ta-input-sm {
+    @apply h-9 px-3 py-1.5 text-theme-xs;
+  }
+  .ta-check {
+    @apply size-4 cursor-pointer rounded border-gray-300 text-brand-500 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900;
+  }
 
-.admin-light input::placeholder {
-    color: #94A3B8 !important;
-}
+  .ta-segment {
+    @apply inline-flex rounded-lg border border-gray-200 bg-gray-100 p-0.5 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .ta-segment label {
+    @apply cursor-pointer;
+  }
+  .ta-segment span {
+    @apply block rounded-md px-4 py-1.5 text-sm font-medium text-gray-500 transition dark:text-gray-400;
+  }
+  .ta-segment input:checked + span {
+    @apply bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white;
+  }
+  .ta-segment input:focus-visible + span {
+    @apply ring-3 ring-brand-500/20;
+  }
 
-.admin-light button.bg-\[\#C8A96E\],
-.admin-light a.bg-\[\#C8A96E\] {
-    background-color: #C8A96E !important;
-    color: #0F172A !important;
-}
+  .ta-upload {
+    @apply relative flex aspect-square w-full max-w-50 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 text-gray-400 transition hover:border-brand-400 focus-within:border-brand-400 dark:border-gray-700 dark:bg-gray-900;
+  }
+  .ta-upload img {
+    @apply absolute inset-0 size-full object-cover;
+  }
 
-.admin-light button.bg-\[\#C8A96E\]:hover,
-.admin-light a.bg-\[\#C8A96E\]:hover {
-    background-color: #B89452 !important;
+  .ta-thumb {
+    @apply flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 object-cover text-sm font-semibold text-brand-500 dark:border-gray-800 dark:bg-white/5;
+  }
+
+  .ta-modal-backdrop {
+    @apply fixed inset-0 z-99998 bg-gray-400/50 backdrop-blur-sm dark:bg-black/60;
+  }
+  .ta-modal {
+    @apply fixed inset-0 z-99999 flex items-start justify-center overflow-y-auto p-4 sm:p-8;
+  }
+  .ta-modal-panel {
+    @apply relative my-auto w-full rounded-2xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark;
+  }
+
+  .ta-progress {
+    @apply h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800;
+  }
+  .ta-progress > div {
+    @apply h-full rounded-full bg-brand-500 transition-all duration-700;
+  }
+
+  .ta-empty {
+    @apply px-6 py-14 text-center text-sm text-gray-500 dark:text-gray-400;
+  }
+  .ta-link {
+    @apply font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400;
+  }
+}
+/* SweetAlert2 confirmation dialog (TailAdmin look) */
+.ltj-swal-popup {
+  font-family: Outfit, sans-serif;
+  border-radius: 1rem;
+  border: 1px solid var(--color-gray-200);
+  box-shadow: var(--shadow-theme-lg);
+}
+.dark .ltj-swal-popup {
+  border-color: var(--color-gray-800);
+}
+.ltj-swal-popup .swal2-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.ltj-swal-popup .swal2-html-container {
+  font-size: 0.875rem;
+  color: var(--color-gray-500);
+}
+.ltj-swal-confirm,
+.ltj-swal-cancel {
+  margin: 0 0.375rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.ltj-swal-confirm {
+  background: var(--color-error-500);
+  color: #fff;
+}
+.ltj-swal-confirm:hover {
+  background: var(--color-error-600);
+}
+.ltj-swal-cancel {
+  background: transparent;
+  color: var(--color-gray-700);
+  border: 1px solid var(--color-gray-300);
+}
+.ltj-swal-cancel:hover {
+  background: var(--color-gray-50);
+}
+.dark .ltj-swal-cancel {
+  color: var(--color-gray-300);
+  border-color: var(--color-gray-700);
+}
+.dark .ltj-swal-cancel:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.swal2-container {
+  z-index: 1000000 !important;
 }
